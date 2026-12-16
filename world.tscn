@@ -2,6 +2,9 @@
 
 [node name="world" type="Node3D" unique_id=244582234]
 
-[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1974623626]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37629312, 0.30578768, 0.008312225)
-size = Vector3(4.0805664, 1.675293, 1)
+[node name="Floor" type="CSGBox3D" parent="." unique_id=1974623626]
+transform = Transform3D(-0.09955914, 0.9950249, -0.0036568495, 0.022880713, 0.0059634508, 0.9997207, 0.99476844, 0.09944762, -0.02336077, -0.0087487325, 0.0175699, 994.69946)
+use_collision = true
+size = Vector3(1.1328125, 2.3131714, 1.2425079)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Floor" unique_id=2140720908]
