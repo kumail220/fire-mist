@@ -104,25 +104,157 @@ const SHRINES: Array = [
 							]
 							
 const TABLETS: Array = [
-								{
-									"id": 0,
-									"title": "Stone I: The Bearer's Oath",
-									"pos": Vector2(-6.0, 14.0),
-									"text": "Hold [2] Fire Lantern to ignite ancient shrines, or [3] Spirit Sense to feel unlit beacons across the fog."
-									{
-									"id": 1,
-									"title": "Stone II: Wings of Silk",
-										"pos": Vector2(-22.0, 24.0),
-										"text": "Hold [Space] while falling to open your Wind Glider and cross wide ravines or flooded basins.",
-										},
-										{
-											"id": 2,
-											"title": "Stone III: Blossom Sanctuary",
-											"pos": Vector2(-32.0, -10.0),
-											"text": "Beneath the pink canopies, ancient sakura roots drink clean mist and keep darker wisps at a distance.",
-											},
-											{
-												"id": 3,
-												"title": "Stone IV: The Flooded Causeway",
-												"pos": Vector2(-4.0, -24.0),
-												"text": "Stepping stones 
+	{
+		"id": 0,
+		"title": "Stone I: The Bearer's Oath",
+		"pos": Vector2(-6.0, 14.0),
+		"text": "Hold [2] Fire Lantern to ignite ancient shrines, or [3] Spirit Sense to feel unlit beacons across the fog.",
+		{
+		"id": 1,
+		"title": "Stone II: Wings of Silk",
+			"pos": Vector2(-22.0, 24.0),
+			"text": "Hold [Space] while falling to open your Wind Glider and cross wide ravines or flooded basins.",
+			},
+			{
+				"id": 2,
+				"title": "Stone III: Blossom Sanctuary",
+				"pos": Vector2(-32.0, -10.0),
+				"text": "Beneath the pink canopies, ancient sakura roots drink clean mist and keep darker wisps at a distance.",
+				},
+				{
+					"id": 3,
+					"title": "Stone IV: The Flooded Causeway",
+					"pos": Vector2(-4.0, -24.0),
+					"text": "Stepping stones still bridge the sunken archways. Dash [F] carefully from pillar to pillar.",
+					},
+					{
+						"id": 4,
+						"title": "Stone V: Pulse of Ember",
+						"pos": Vector2(16.0, -32.0),
+						"text": "When Mist Wisps close in, press [R] in Fire Lantern mode to release a burst of light and stun them.",
+						},
+						{"id": 5,
+						"title": "Stone VI: Moonlit Mirror",
+						"pos": Vector2(-24.0, 44.0),
+						"text": "Lit shrines restore both warmth and lantern oil to weary explorers standing near their embers.",
+						},
+						{
+							"id": 6,
+							"title": "Stone VII: High Obsidian Road",
+							"pos": Vector2(30.0, 4.0),
+							"text": "The eastern ridge rises sharply toward Cinder Peak. Double-jump [Space x2] onto terraced ledges.",
+							},
+							{
+								"id": 7,
+								"title": "Stone VIII: Dawn's Promise",
+								"pos": Vector2(46.0, 24.0),
+								"text": "Each shrine weakens the valley fog. Six flames united turn endless twilight into clear morning.",
+								},
+								]
+															
+								const SPARK_SPOTS: Array = [
+									Vector2(-8.0, 18.0),
+									Vector2(-24.0, 22.0),
+									Vector2(-34.0, 8.0),
+									Vector2(-48.0, -10.0),
+									Vector2(-28.0, -16.0),
+									Vector2(-44.0, -36.0),
+									Vector2(-18.0, -34.0),
+									Vector2(-4.0, -28.0),
+									Vector2(14.0, -48.0),
+									Vector2(26.0, -28.0),
+									Vector2(34.0, -10.0),
+									Vector2(52.0, -16.0),
+									Vector2(54.0, 16.0),
+									Vector2(38.0, 30.0),
+									Vector2(20.0, 36.0),
+									Vector2(2.0, 28.0),
+									Vector2(12.0, 4.0),
+									Vector2(-14.0, -4.0),
+									Vector2(-20.0, 40.0),
+									Vector2(-40.0, 32.0),
+									Vector2(-48.0, 18.0),
+									Vector2(24.0, -44.0),
+									Vector2(44.0, -36.0),
+									Vector2(42.0, 28.0),
+									]
+																
+const WISP_ROUTES: Array = [
+	[Vector2(-28.0, -1), Vector2(-12.0, -22.0)],
+	[Vector2(-4.0, -36.0), Vector2(16.0, -34.0)],
+	[Vector2(24.0, -14.0), Vector2(38.0, 4.0)],
+	[Vector2(28.0, 18.0), Vector2(46.0, 22.0)],
+	[Vector2(-30.0, 16.0), Vector2(-16.0, 28.0)],
+	[Vector2(-36.0, 34.0), Vector2(-20.0, 48.0)],
+	[Vector2(32.0, -34.0), Vector2(46.0, -24.0)],
+	]
+																	
+																	
+static func register_inputs() -> void:
+	var bindings: Dictionary = {
+		"move_forward": [KEY_W, KEY_UP],
+		"move_back": [KEY_S, KEY_DOWN],
+		"move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT],
+		"jump": [KEY_SPACE],
+		"sprint": [KEY_SHIFT],
+		"dash": [KEY_F],
+		"switch_view": [KEY_V],
+		"switch_mode": [KEY_Q],
+		"interact": [KEY_E],
+		"pulse": [KEY_R],
+		"pause_menu": [KEY_TAB, KEY_P],
+		"mode_1": [KEY_1],
+		"mode_2": [KEY_2],
+		"mode_3": [KEY_3],
+		}
+																			
+for action_name in bindings:
+	if InputMap.has_action(action_name):
+	continue
+	InputMap.add_action(action_name)
+for key in bindings[action_name]:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	InputMap.action_add_event(action_name, ev)
+						
+						
+	static func get_zone_id(world_pos: Vector3) -> String:
+		if world_pos.x >= 24.0:
+			return "ridge"
+			if world_pos.z <= -18.0 and world_pos.x >= -14.0:
+				return "ruins"
+				if world_pos.x <= -14.0 and world_pos.z <= -6.0:
+					return "grove"
+					if world_pos.x <= -12.0 and world_pos.z >= 24.0:
+						return "hollow"
+						return "meadow"
+											
+											
+static func get_zone_name(zone_id: String) -> String:
+	if ZONES.has(zone_id):
+		return ZONES[zone_id]["name"]
+		return "Mist Valley"
+													
+													
+		static func get_height(wx: float, wz: float) -> float:
+			var h: float = 2.25
+			h += sin(wx * 0.062) * cos(wz * 0.062) * 2.5
+			h += sin(wx * 0.13 + 1.1) *0.85 + cos(wz * 0.12 - 0.6) * 0.85
+			h += sin((wx + wz) * 0.21) * 0.32
+			
+			# Central mist lake depression
+			var lake_dist: float = Vector2(wx + 2.0, wz - 2.0).length()
+			h -= exp(-(lake_dist * lake_dist) / 280.0) * 3.15
+			
+			# Southern Moonlit Hollow pool
+			var south_dist: float = Vector2(wx + 28.0, wz - 38.0).length()
+			h -= exp(-(south_dist * south_dist) / 180.0) * 2.1
+			
+			# Eastern Ember Ridge climb
+			if wx > 18.0:
+				var ridge_t: float = clampf((wx - 18.0) / 38.0, 0.0, 1.0)
+				h += ridge_t * ridge_t * 7.0
+				
+				# Soft anime plateau terracing
+				var terrace: float = floorf(h * 1.15) / 1.15
