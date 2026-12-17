@@ -1,7 +1,9 @@
 extends CanvasLayer
 
-var zone_label: Labelvar 
-var mode_label: Labelvar 
+var zone_label: Label
+var stats_label: Label
+var mode_label: Label
+var prompt_label: Label
 var banner_label: Label
 
 func _ready() -> void:
@@ -14,7 +16,6 @@ func _build_ui() -> void:
 		root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(root)
 		
-		# Top-left status card
 		var panel := PanelContainer.new()
 		panel.position = Vector2(18, 18)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -49,7 +50,6 @@ func _build_ui() -> void:
 		mode_label.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
 		box.add_child(mode_label)
 		
-		# Center crosshair dot
 		var crosshair := ColorRect.new()
 		crosshair.size = Vector2(4, 4)
 		crosshair.color = Color(1, 1, 1, 0.75)
@@ -61,7 +61,6 @@ func _build_ui() -> void:
 		crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(crosshair)
 		
-		# Interaction prompt
 		prompt_label = Label.new()
 		prompt_label.text = ""
 		prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -74,7 +73,6 @@ func _build_ui() -> void:
 		prompt_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
 		root.add_child(prompt_label)
 		
-		# Center completion banner
 		banner_label = Label.new()
 		banner_label.text = ""
 		banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -87,7 +85,6 @@ func _build_ui() -> void:
 		banner_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
 		root.add_child(banner_label)
 		
-		# Controls footer
 		var controls := Label.new()
 		controls.text = "WASD: Move | Shift: Sprint | Space: Jump | V: 1st/3rd View | Q: Wander/Lantern | E: Ignite | Esc: Mouse"
 		controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -119,4 +116,4 @@ func update_state(lantern_on: bool, first_person: bool) -> void:
 							
 							
 func set_prompt(text: String) -> void:
-		prompt_label.text = text
+								prompt_label.text = text
