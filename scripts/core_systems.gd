@@ -258,3 +258,71 @@ static func get_zone_name(zone_id: String) -> String:
 				
 				# Soft anime plateau terracing
 				var terrace: float = floorf(h * 1.15) / 1.15
+				h = lerpf(h, terrace, 0.36)
+				
+				# Valley rim wall
+				var edge_dist: float = maxf(absf(wx), absf(wz))
+				if edge_dist > WORLD_HALF_SIZE - 10.0:
+					var rim_t: float = clampf((edge_dist - (WORLD_HALF_SIZE - 10.0)) / 10.0, 0.0, 1.0)
+					h += rim_t * 8.5
+					
+					return maxf(-0.9, h)
+					
+					
+					static func get_surface_normal(wx: float, wz: float) -> Vector3:
+						var eps: float = 0.75
+						var h_l: float = get_height(wx - eps, wz)
+						var h_r: float = get_height(wx + eps, wz)
+						var h_d: float = get_height(wx, wz - eps)
+						var h_u: float = get_height(wx, wz + eps)
+						return Vector3(h_l - h_r, 2.0 * eps, h_d - h_u).normalized()
+						
+						
+						static func get_biome_color(wx: float, wz: float, height: float, slope_y: float) -> Color:
+							var zone_id: String = get_zone_id(Vector3(wx, height, wz))
+							var base_col: Color = ZONES[zone_id]["color"]
+							
+							if height < WATER_LEVEL + 0.36:
+								return Color(0.54, 0.49, 0.41)
+								
+								if slope_y < 0.80:
+									var cliff := Color(0.30, 0.31, 0.37)
+									if zone_id == "ridge":
+										cliff = Color(0.24, 0.16, 0.18)
+										elif zone_id == "hollow":
+											cliff = Color(0.24, 0.30, 0.38)
+											return cliff
+											
+											var peak_t: float = clampf((height - 5.2) / 5.5, 0.0, 1.0)
+											return base_col.lerp(Color(0.54, 0.43, 0.40), peak_t * 0.45)
+											
+											
+											class AudioSynth extends Node:
+												const MIX_RATE: int = 22050
+												const POOL_SIZE: int = 10
+												
+												var _players: Array[AudioStreamPlayer] = []
+												var _pool_idx: int = 0
+												var _streams: Dictionary = {}
+												
+												func _ready() -> void:
+													for i in range(POOL_SIZE):
+														var p := AudioStreamPlayer.new()
+														p.volume_db = -8.0
+														add_child(p)
+														_players.append(p)
+														
+														_streams["spark"] = _build_chime([660.0, 880.0, 1320.0], 0.28, 0.38)
+														_streams["tablet"] = _build_chime([440.0, 554.37, 659.25], 0.42, 0.34)
+														_streams["shrine"] = _build_chime([220.0, 330.0, 440.0, 660.0], 0.95, 0.42)
+														_streams["jump"] = _build_sweep(210.0, 430.0, 0.16, 0.26)
+														_streams["double_jump"] = _build_sweep(340.0, 660.0, 0.17, 0.28)
+														_streams["glide"] = _build_noise_whoosh(0.22, 0.20)
+														_streams["dash"] = _build_noise_whoosh(0.25, 0.32)
+														_streams["mode"] = _build_sweep(520.0, 690.0, 0.11, 0.22)
+														_streams["pulse"] = _build_sweep(780.0, 240.0, 0.38, 0.36)
+														_streams["hurt"] = _build_sweep(160.0, 72.0, 0.26, 0.36)
+														_streams["victory"] = _build_fanfare()
+														
+														func play(sound_name: String, pitch_jitter: float = 0.04) -> void:
+															if nor _
