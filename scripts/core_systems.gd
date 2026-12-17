@@ -68,4 +68,61 @@ const SHRINES: Array = [
 	{
 		"id": 0,
 		"title": "Shrine of First Light",
-										
+		"pos": Vector2(-18.0, 12.0),
+		"lore": "Wanderers kindled these meadow braziers so travelers could cross the valley before nightfall.",
+		},
+		{
+			"id": 1,
+			"title": "Sakura Spirit Altar",
+			"pos": Vector2(-38.0, -24.0),
+			"lore": "Petals drift endlessly here, preserving the memory of an older spring before the mist rose.",
+			},
+			{
+				"id": 2,
+				"title": "Sunken Watchtower Shrine",
+				"pos": Vector2(4.0, -44.0),
+				"lore": "Built atop flooded flagstones, the watchtower flame once guided caravans through the canyon.",
+				},
+				{
+					"id": 3,
+					"title": "Moonlit Basin Hearth",
+					"pos": Vector2(-32.0, 36.0),
+					"lore": "Reflections in the southern waters whisper of spirits waiting peacefully for sunrise.",
+					},
+					{
+						"id": 4,
+						"title": "Skybridge Beacon",
+						"pos": Vector2(36.0, -24.0),
+						"lore": "Only those who ride the updrafts with a wind glider reach the high stone sanctuaries.",
+						},
+						{
+							"id": 5,
+							"title": "Cinder Peak Crown",
+							"pos": Vector2(50.0, 14.0),
+							"lore": "When all six flames awaken together, the valley remembers the warmth of a golden dawn.",
+							},
+							]
+							
+const TABLETS: Array = [
+								{
+									"id": 0,
+									"title": "Stone I: The Bearer's Oath",
+									"pos": Vector2(-6.0, 14.0),
+									"text": "Hold [2] Fire Lantern to ignite ancient shrines, or [3] Spirit Sense to feel unlit beacons across the fog."
+									{
+									"id": 1,
+									"title": "Stone II: Wings of Silk",
+										"pos": Vector2(-22.0, 24.0),
+										"text": "Hold [Space] while falling to open your Wind Glider and cross wide ravines or flooded basins.",
+										},
+										{
+											"id": 2,
+											"title": "Stone III: Blossom Sanctuary",
+											"pos": Vector2(-32.0, -10.0),
+											"text": "Beneath the pink canopies, ancient sakura roots drink clean mist and keep darker wisps at a distance.",
+											},
+											{
+												"id": 3,
+												"title": "Stone IV: The Flooded Causeway",
+												"pos": Vector2(-4.0, -24.0),
+												"text": "Stepping stones 
