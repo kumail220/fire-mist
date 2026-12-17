@@ -359,4 +359,49 @@ static func get_zone_name(zone_id: String) -> String:
 																				var val: float = 0.0
 																				for f_idx in range(freqs.size()):
 																					var freq: float = freqs[f_idx]
-																					var weight: float = 1.0 / float(
+																					var weight: float = 1.0 / float(f_idx + 1)
+																					val += sin(TAU * freq * t) * weight
+																					samples[i] = (val / maxf(1.0, float(freqs.size()) * 0.65)) * env * amp
+																					
+																					return _pack_samples(samples)
+																					
+																					func _build_sweep(f_start: float, f_end: float, duration: float, amp: float) -> AudioStreamWAV:
+																						var total: int = int(duration * MIX_RATE)
+																						var samples := PackedFloat32Array()
+																						samples.resize(total)
+																						var phase: float = 0.0
+																						
+																						for i in range(total):
+																							var frac: float = float(i) / float(max(1, total - 1))
+																							var freq: float = lerpf(f_start, f_end, frac)
+																							phase += TAU * freq / float(MIX_RATE)
+																							var env: float = minf(frac / 0.08, 1.0) * (1.0 - frac)
+																							samples[i] = sin(phase) * env * amp
+																							
+																							return _pack_samples(samples)
+																							
+																							func _build_noise_whoosh(duration: float, amp: float) -> AudioStreamWAV:
+																								var total: int = int(duration * MIX_RATE)
+																								var samples := PackedFloat32Array()
+																								samples.resize(total)
+																								var lp: float = 0.0
+																								
+																								for i in range(total):
+																									var frac: float = float(i) / float(max(1, total - 1))
+																									var white: float = randf_range(-1.0, 1.0)
+																									lp = lerpf(lp, white, 0.25)
+																									var env: float = sin(PI * frac) * (1.0 - frac * 0.35)
+																									samples[i] = lp * env * amp
+																									
+																									return _pack_samples(samples)
+																									
+																									func _build_fanfare() -> AudioStreamWAV:
+																										var notes: Array = [523.25, 659.25, 783.99, 1046.5]
+																										var note_dur: float = 0.22
+																										var total: int = int(note_dur * notes.size() * MIX_RATE)
+																										var samples := PackedFloat32Array()
+																										samples.resize(total)
+																										
+																										for i in range(total):
+																											var t: float = float(i) / float(MIX_RATE)
+																											var note_idx: int = mini(int(t / note_dur), notes.size() - 1)
