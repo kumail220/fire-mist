@@ -325,4 +325,38 @@ static func get_zone_name(zone_id: String) -> String:
 														_streams["victory"] = _build_fanfare()
 														
 														func play(sound_name: String, pitch_jitter: float = 0.04) -> void:
-															if nor _
+															if not _streams.has(sound_name) or _players.is_empty():
+																return
+																var p: AudioStreamPlayer = _players[_pool_idx]
+																_pool_idx = (_pool_idx + 1) % _players.size()
+																p.stream = _streams[sound_name]
+																p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+																p.play()
+																
+																func _pack_samples(samples: PackedFloat32Array) -> AudioStreamWAV:
+																	var count: int = samples.size()
+																	var bytes := PackedByteArray()
+																	bytes.resize(count * 2)
+																	for i in range(count):
+																		var s: float = clampf(samples[i], -1.0, 1.0)
+																		bytes.encode_s16(i * 2, int(s * 32767.0))
+																		
+																		var wav := AudioStreamWAV.new()
+																		wav.format = AudioStreamWAV.FORMAT_16_BITS
+																		wav.mix_rate = MIX_RATE
+																		wav.stereo = false
+																		wav.data = bytes
+																		return wav
+																		
+																		func _build_chime(freqs: Array, duration: float, amp: float) -> AudioStreamWAV:
+																			var total: int = int(duration * MIX_RATE)
+																			var samples := PackedFloat32Array()
+																			samples.resize(total)
+																			
+																			for i in range(total):
+																				var t: float = float(i) / float(MIX_RATE)
+																				var env: float = minf(t / 0.015, 1.0) * exp(-t * (4.2 / duration))
+																				var val: float = 0.0
+																				for f_idx in range(freqs.size()):
+																					var freq: float = freqs[f_idx]
+																					var weight: float = 1.0 / float(
