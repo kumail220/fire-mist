@@ -387,6 +387,60 @@ func _setup_atmosphere() -> void:
 																									_ui_layer.add_child(_intro_panel)
 																									
 																									var center := CenterContainer.new()
-																									center.s
+																									center.set_anchors_preset(Control.PRESET_FULL_RECT)
+																									_inte
+																								ro_panel.add_child(center)
+																								
+																								var card := PanelContainer.new()
+																								card.custom_minimum_size = Vector2(620, 0)
+																								card.add_theme_stylebox_override("panel", _card_style(Color(1.0, 0.62, 0.26, 0.92)))
+																								center.add_child(card)
+																								
+																								var box := VBoxContainer.new()
+																								box.add_theme_constant_override("separation", 12)
+																								card.add_child(box)
+																								
+																								var title := Label.new()
+																								title.text = GameData.GAME_INTRO_TOTe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								title.add_theme_font_size_override("font_size", 36)
+																								title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
+																								box.add_child(title)
+																								
+																								var sub := Label.new()
+																								sub.text = GameData.GAME_INTRO_SUBTITLE
+																								sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								sub.add_theme_font_size_override("font_size", 16)
+																								sub.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0))
+																								box.add_child(sub)
+																								
+																								var body := Label.new()
+																								body.text = GameData.GAME_INTRO_BODY
+																								body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+																								body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								body.add_theme_font_size_override("font_size", 14)
+																								box.add_child(body)
+																								
+																								var btn_row := HBoxContainer.new()
+																								btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+																								btn_row.add_theme_constant_override("separation", 14)
+																								box.add_child(btn_row)
+																								
+																								var start_btn := Button.new()
+																								start_btn.text = "New Journey"
+																								start_btn.custom_minimum_size = Vector2(160, 40)
+																								start_btn.pressed.connect(_start_new_game)
+																								btn_row.add_child(start_btn)
+																								
+																								_continue_btn = Button.new()
+																								_continue_btn.text = "Continue Saved"
+																								_continue_btn.custom_minimum_size = Vector2(160, 40)
+																								_continue_btn.disabled = not GameData.SaveManager.has_save()
+																								_continue_btn.pressed.connect(_continue_saved_game)
+																								btn_row.add_child(_continue_btn)
+																								
+																								_intro_quality_btn = Button.new()
+																								_intro_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
+																								_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
+																								_intro_quality_btn.pressed
 																								
 																								
