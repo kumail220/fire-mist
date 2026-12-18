@@ -105,4 +105,43 @@ class RadarMap extends Control:
 									_player.zone_changed.connect(_on_zone_changed)
 									_player.stats_updated.connect(_update_bars)
 									_player.interact_requested.connect(_on_interact_requested)
-									_playe
+									_player.pulse_requested.connect(_on_pulse_requested)
+									_player.pause_requested.connect(_toggle_pause)
+									_player.jumped.connect(func(is_dbl: bool) -> void: _audio.play("double_jump" if is_dbl else "jump"))
+									_player.glide_started.connect(func() -> void: _audio.play("glide"))
+									_player.dashed.connect(func() -> void: _audio.play("dash"))
+									
+									_build_ui()
+									_refresh_hud_stats()
+									_update_state_label(_player.mode, _player.is_first_person)
+									
+									
+									func _process(delta: float) -> void:
+										var t: float = Time.get_ticks_msec() * 0.003
+										for s in _sparks:
+											var area: Area3D = s["area"]
+											if not is_instance_valid(area):
+												continue
+												var core: MeshInstance3D = s["core"]
+												core.rotate_y(2.1 * delta)
+												area.position.y = s["base_y"] + sin(t + s["phase"]) * 0.22
+												
+												_env.fog_light_color = _env.fog_light_color.lerp(_target_fog_color, 2.0 * delta)
+												
+												if _lore_timer > 0.0:
+													_lore_timer -= deltaif _lore_timer <= 0.0:
+														_lore_panel.visible = false
+														
+														if _in_intro:
+															# Gentle scenic camera orbit behind title screen
+															_player.rotate_y(0.08 * delta)
+															return
+															
+															if not _is_paused:
+																_play_seconds += get_process_delta_time()var mins: int = int(_play_seconds) / 60
+																var secs: int = int(_play_seconds) % 60
+																_timer_label.text = "Time: %02d:%02d" % [mins, secs]
+																
+																if _nearby_shrine != null and _nearby_shrine.is_lit:
+																	_player.add_fuel(12.0 * delta)
+																	
