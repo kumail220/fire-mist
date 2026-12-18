@@ -259,6 +259,59 @@ func _setup_atmosphere() -> void:
 																								_zone_label.text = "FIRE & MIST  |  Misty Meadow"
 																								_zone_label.add_theme_font_size_override("font_size", 17)
 																								_zone_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.68))
-																								box.add_child(_zone_label)
+																								box.add_child(_zone_label)_stats_label = Label.new()
+																								_stats_label.add_theme_font_size_override("font_size", 13)
+																								box.add_child(_stats_label)
+																								
+																								_mode_label = Label.new()
+																								_mode_label.add_theme_font_size_override("font_size", 13)
+																								_mode_label.add_theme_color_override("font_color", Color(0.75, 0.87, 1.0))
+																								box.add_child(_mode_label)
+																								
+																								_timer_label = Label.new()
+																								_timer_label.text = "Time: 00:00"
+																								_timer_label.add_theme_font_size_override("font_size", 12)
+																								_timer_label.add_theme_color_override("font_color", Color(0.78, 0.80, 0.88))
+																								box.add_child(_timer_label)
+																								
+																								_warmth_bar = _add_bar(box, "Warmth", Color(0.95, 0.34, 0.28))
+																								_fuel_bar = _add_bar(box, "Lantern", Color(1.0, 0.68, 0.22))
+																								_stamina_bar = _add_bar(box, "Stamina", Color(0.35, 0.82, 0.64))
+																								
+																								# Compass
+																								_compass_label = Label.new()
+																								_compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								_compass_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+																								_compass_label.offset_left = -260
+																								_compass_label.offset_right = 260
+																								_compass_label.offset_top = 18
+																								_compass_label.offset_bottom = 44
+																								_compass_label.add_theme_font_size_override("font_size", 15)
+																								_compass_label.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0, 0.92))
+																								_hud_root.add_child(_compass_label)
+																								
+																								# Radar minimap
+																								_radar = RadarMap.new()
+																								_radar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+																								_radar.offset_left = -168
+																								_radar.offset_top = 18
+																								_radar.offset_right = -18
+																								_radar.offset_bottom = 168
+																								_radar.shrines = _shrines
+																								_radar.wisps = _wisps
+																								_radar.sparks = _sparks
+																								_radar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+																								_hud_root.add_child(_radar)
+																								
+																								# Crosshair
+																								var crosshair := ColorRect.new()
+																								crosshair.size = Vector2(4, 4)
+																								crosshair.color = Color(1.0, 1.0, 1.0, 0.78)
+																								crosshair.set_anchors_preset(Control.PRESET_CENTER)
+																								crosshair.offset_left = -2
+																								crosshair.offset_top = -2
+																								crosshair.offset_right = 2
+																								crosshair.offset_bottom = 2
+																								crosshair.mous
 																								
 																								
