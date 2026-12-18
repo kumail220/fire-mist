@@ -141,7 +141,75 @@ class RadarMap extends Control:
 																_play_seconds += get_process_delta_time()var mins: int = int(_play_seconds) / 60
 																var secs: int = int(_play_seconds) % 60
 																_timer_label.text = "Time: %02d:%02d" % [mins, secs]
-																
+																:
 																if _nearby_shrine != null and _nearby_shrine.is_lit:
 																	_player.add_fuel(12.0 * delta)
 																	
+																	var sense_text: String = ""
+																	if _player.mode ==GameData.PlayerMode.SPIRIT_SENSE:
+																		sense_text = _nearest_unlit_shrine_hint()
+																		_update_compass(_player.rotation.y, sense_text)
+																		
+																		_radar.player_pos = _player.global_position
+																		_radar.player_yaw = _player.rotation.y
+																		_radar.show_sparks = (_player.mode == GameData.PlayerMode.SPIRIT_SENSE)
+																		_radar.queue_redraw()
+																		
+																
+func _setup_atmosphere() -> void:
+																			_sun = DirectionalLight3D.new()
+																			_sun.rotation_degrees = Vector3(-36.0, 38.0, 0.0)
+																			_sun.light_color = Color(1.0, 0.80, 0.64)
+																			_sun.light_energy = 1.25
+																			_sun.shadow_enabled = true
+																			add_child(_sun)
+																			
+																			_env = Environment.new()
+																			_env.background_mode = Environment.BG_SKY
+																			var sky := Sky.new()
+																			_sky_mat = ProceduralSkyMaterial.new()
+																			_sky_mat.sky_top_color = Color(0.11, 0.14, 0.30)
+																			_sky_mat.sky_horizon_color = Color(0.84, 0.44, 0.36)
+																			_sky_mat.ground_horizon_color = Color(0.40, 0.26, 0.34)
+																			_sky_mat.ground_bottom_color = Color(0.10, 0.09, 0.16)
+																			sky.sky_material = _sky_mat
+																			_env.sky = Sky
+																			_env.tonemap_mode = Environment.TONE_MAPPER_ACES
+																			_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+																			_env.ambient_light_energy = 0.68
+																			_env.glow_enabled = true
+																			_env.glow_intensity = 0.85
+																			_env.glow_bloom = 0.25
+																			_env.fog_enabled = true
+																			_env.fog_light_color = _target_fog_color
+																			_env.fog_density = GameData.BASE_FOG_DENSITY
+																			
+																			_apply_graphics_quality()
+																			
+																			var world_env := WorldEnvironment.new()
+																			world_env.environment = _env
+																			add_child(world_env)
+																			
+																			
+																			func _apply_graphics_quality() -> void:
+																				_env.ssao_enabled = _high_graphics
+																				_env.ssil_enabled = _high_graphics
+																				_env.volumetric_fog_enabled = _high_graphics
+																				_env.volumetric_fog_density = 0.013 if _high_graphics else 0.0
+																				_env.volumetric_fog_albedo = Color(0.75, 0.68, 0.82)
+																				_sun.shadow_enabled = _high_graphics
+																				
+																				var q_text: String = "Graphics: High (Volumetric + SSAO)" if _high_graphics else "Graphics: Performance"
+																				if _quality_btn != null:
+																					_quality_btn.text = q_text
+																					if _intro_quality_btn != null:
+																						_intro_quality_btn.text = q_text
+																						
+																						
+																						func _spawn_entities() -> void:
+																							for data in GameData.SHRINES:
+																								var shrine := WorldEntities.EmberShrine.new()
+																								add_child(shrine)
+																								shrine.setup(data)
+																								shrine.player_entered.connect(_on_shrine_entered)
+																								shrine.player_exited
