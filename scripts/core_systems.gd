@@ -209,7 +209,7 @@ static func register_inputs() -> void:
 		"mode_3": [KEY_3],
 		}
 																			
-for action_name in bindings:
+	for action_name in bindings:
 	if InputMap.has_action(action_name):
 	continue
 	InputMap.add_action(action_name)
@@ -405,3 +405,38 @@ static func get_zone_name(zone_id: String) -> String:
 																										for i in range(total):
 																											var t: float = float(i) / float(MIX_RATE)
 																											var note_idx: int = mini(int(t / note_dur), notes.size() - 1)
+																											
+																											var local_t: float = t - float(note_idx) * note_dur
+																											var freq: float = notes[note_idx]
+																											var env: float = minf(local_t / 0.015, 1.0) * exp(-local_t * 5.0)
+																											var tone: float = sin(ewTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwaA65u * FREQ * LOCAL_T) * 0.7RN _PACK_SAMPLES(SAMPLES)
+																											
+																											
+																											CLASS sAVEmANAGER EXTENDS rEFcOUNTED:
+																												CONST save_path: sTRING = "USER://FIRE_MIST_SAVE.JSON"
+																												
+																												STATIC FUNC HAS_SAVE() -> BOOL:
+																													RETURN fILEaCCESS.FILE_EXISTS(save_path)
+																													
+																													STATIC FUNC SAVE_GAME(STATE: dICTIONARY) -> BOOL:
+																														VAR FILE := fILEaCCESS.OPEN(save_path, fILEaCCESS.write)
+																														IF FILE == NULL:
+																															RETURN FALSE
+																															FILE.STORE_STRING(json.STRINGIFY(STATE, "\T"))
+																															RETURN TRUE
+																															
+																															STATIC FUNC LOAD_GAME() -> dICTIONARY:
+																																IF NOT HAS_SAVE():
+																																	RETURN {}
+																																	VAR FILE := fILEaCCESS.OPEN(save_path, fILEaCCESS.read)
+																																	IF FILE == NULL:
+																																		RETURN {}
+																																		VAR PARSED: vARIANT = json.PARSE_STRING(FILE.GET_AS_TEXT())
+																																		IF PARSED IS dICTIONARY:
+																																			RETURN PARSED
+																																			RETURN {}
+																																			
+																																			STATIC FUNC CLEAR_SAVE() -> VOID:
+																																				IF HAS_SAVE():
+																																					dIRaCCESS.REMOVE_ABSOLUTE(pROJECTsETTINGS.GLOBALIZE_PATH(save_path))
+:
