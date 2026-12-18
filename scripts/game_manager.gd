@@ -116,9 +116,9 @@ class RadarMap extends Control:
 									_update_state_label(_player.mode, _player.is_first_person)
 									
 									
-									func _process(delta: float) -> void:
-										var t: float = Time.get_ticks_msec() * 0.003
-										for s in _sparks:
+func _process(delta: float) -> void:
+	var t: float = Time.get_ticks_msec() * 0.003
+		for s in _sparks:
 											var area: Area3D = s["area"]
 											if not is_instance_valid(area):
 												continue
@@ -130,9 +130,9 @@ class RadarMap extends Control:
 												
 												if _lore_timer > 0.0:
 													_lore_timer -= deltaif _lore_timer <= 0.0:
-														_lore_panel.visible = false
+													_lore_panel.visible = false
 														
-														if _in_intro:
+													if _in_intro:
 															# Gentle scenic camera orbit behind title screen
 															_player.rotate_y(0.08 * delta)
 															return
@@ -140,8 +140,7 @@ class RadarMap extends Control:
 															if not _is_paused:
 																_play_seconds += get_process_delta_time()var mins: int = int(_play_seconds) / 60
 																var secs: int = int(_play_seconds) % 60
-																_timer_label.text = "Time: %02d:%02d" % [mins, secs]
-																:
+																_timer_label.text = "Time: %02d:%02d" % [mins, secs]:
 																if _nearby_shrine != null and _nearby_shrine.is_lit:
 																	_player.add_fuel(12.0 * delta)
 																	
@@ -157,432 +156,502 @@ class RadarMap extends Control:
 																		
 																
 func _setup_atmosphere() -> void:
-																			_sun = DirectionalLight3D.new()
-																			_sun.rotation_degrees = Vector3(-36.0, 38.0, 0.0)
-																			_sun.light_color = Color(1.0, 0.80, 0.64)
-																			_sun.light_energy = 1.25
-																			_sun.shadow_enabled = true
-																			add_child(_sun)
+	_sun = DirectionalLight3D.new()
+	_sun.rotation_degrees = Vector3(-36.0, 38.0, 0.0)
+	_sun.light_color = Color(1.0, 0.80, 0.64)
+	_sun.light_energy = 1.25
+	_sun.shadow_enabled = true
+	add_child(_sun)
 																			
-																			_env = Environment.new()
-																			_env.background_mode = Environment.BG_SKY
-																			var sky := Sky.new()
-																			_sky_mat = ProceduralSkyMaterial.new()
-																			_sky_mat.sky_top_color = Color(0.11, 0.14, 0.30)
-																			_sky_mat.sky_horizon_color = Color(0.84, 0.44, 0.36)
-																			_sky_mat.ground_horizon_color = Color(0.40, 0.26, 0.34)
-																			_sky_mat.ground_bottom_color = Color(0.10, 0.09, 0.16)
-																			sky.sky_material = _sky_mat
-																			_env.sky = Sky
-																			_env.tonemap_mode = Environment.TONE_MAPPER_ACES
-																			_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-																			_env.ambient_light_energy = 0.68
-																			_env.glow_enabled = true
-																			_env.glow_intensity = 0.85
-																			_env.glow_bloom = 0.25
-																			_env.fog_enabled = true
-																			_env.fog_light_color = _target_fog_color
-																			_env.fog_density = GameData.BASE_FOG_DENSITY
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	_sky_mat = ProceduralSkyMaterial.new()
+	_sky_mat.sky_top_color = Color(0.11, 0.14, 0.30)
+	_sky_mat.sky_horizon_color = Color(0.84, 0.44, 0.36)
+	_sky_mat.ground_horizon_color = Color(0.40, 0.26, 0.34)
+	_sky_mat.ground_bottom_color = Color(0.10, 0.09, 0.16)
+	sky.sky_material = _sky_mat
+	_env.sky = Sky
+	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	_env.ambient_light_energy = 0.68
+	_env.glow_enabled = true
+	_env.glow_intensity = 0.85
+	_env.glow_bloom = 0.25
+	_env.fog_enabled = true
+	_env.fog_light_color = _target_fog_color
+	_env.fog_density = GameData.BASE_FOG_DENSITY
 																			
-																			_apply_graphics_quality()
+	_apply_graphics_quality()
 																			
-																			var world_env := WorldEnvironment.new()
-																			world_env.environment = _env
-																			add_child(world_env)
+	var world_env := WorldEnvironment.new()
+	world_env.environment = _env
+	add_child(world_env)
 																			
 																			
-																			func _apply_graphics_quality() -> void:
-																				_env.ssao_enabled = _high_graphics
-																				_env.ssil_enabled = _high_graphics
-																				_env.volumetric_fog_enabled = _high_graphics
-																				_env.volumetric_fog_density = 0.013 if _high_graphics else 0.0
-																				_env.volumetric_fog_albedo = Color(0.75, 0.68, 0.82)
-																				_sun.shadow_enabled = _high_graphics
+	func _apply_graphics_quality() -> void:
+		_env.ssao_enabled = _high_graphics
+		_env.ssil_enabled = _high_graphics
+		_env.volumetric_fog_enabled = _high_graphics
+		_env.volumetric_fog_density = 0.013 if _high_graphics else 0.0
+		_env.volumetric_fog_albedo = Color(0.75, 0.68, 0.82)
+		_sun.shadow_enabled = _high_graphics
 																				
-																				var q_text: String = "Graphics: High (Volumetric + SSAO)" if _high_graphics else "Graphics: Performance"
-																				if _quality_btn != null:
-																					_quality_btn.text = q_text
-																					if _intro_quality_btn != null:
-																						_intro_quality_btn.text = q_text
+		var q_text: String = "Graphics: High (Volumetric + SSAO)" if _high_graphics else "Graphics: Performance"
+		if _quality_btn != null:
+			_quality_btn.text = q_text
+			if _intro_quality_btn != null:
+				_intro_quality_btn.text = q_text
 																						
 																						
-																						func _spawn_entities() -> void:
-																							for data in GameData.SHRINES:
-																								var shrine := WorldEntities.EmberShrine.new()
-																								add_child(shrine)
-																								shrine.setup(data)
-																								shrine.player_entered.connect(_on_shrine_entered)
-																								shrine.player_exitedconnect(_on_shrine_exited)
-																								_shrines.append(shrine)
+				func _spawn_entities() -> void:
+					for data in GameData.SHRINES:
+						var shrine := WorldEntities.EmberShrine.new()
+						add_child(shrine)
+						shrine.setup(data)
+						shrine.player_entered.connect(_on_shrine_entered)
+						shrine.player_exitedconnect(_on_shrine_exited)
+						_shrines.append(shrine)
 																								
-																								for data in GameData.TABLETS:
-																											var tablet := WorldEntities.MemoryTablet.new()
-																											add_child(tablet)
-																											tablet.setup(data)
-																											tablet.player_entered.connect(_on_tablet_entered)
-																											tablet.player_exited.connect(_on_tablet_exited)
-																											_tablets.append(tablet)
+						for data in GameData.TABLETS:
+							var tablet := WorldEntities.MemoryTablet.new()
+							add_child(tablet)
+							tablet.setup(data)
+							tablet.player_entered.connect(_on_tablet_entered)
+							tablet.player_exited.connect(_on_tablet_exited)
+							_tablets.append(tablet)
 																											
-																											for i in range(GameData.WISP_ROUTES.size()):
-																												var route: Array = GameData.WISP_ROUTES[i]
-																												var wisp := WorldEntities.MistWisp.new()
-																												add_child(wisp)
-																												wisp.setup(route[0], route[1], float(i) * 0.21)
-																												wisp.touched_player.connect(_on_wisp_touched)
-																												_wisps.append(wisp)
+							for i in range(GameData.WISP_ROUTES.size()):
+								var route: Array = GameData.WISP_ROUTES[i]
+								var wisp := WorldEntities.MistWisp.new()
+								add_child(wisp)
+								wisp.setup(route[0], route[1], float(i) * 0.21)
+								wisp.touched_player.connect(_on_wisp_touched)
+								_wisps.append(wisp)
 																												
 																												
-																												func _build_ui() -> void:
-																													_ui_layer = CanvasLayer.new()
-																													add_child(_ui_layer)
+								func _build_ui() -> void:
+									_ui_layer = CanvasLayer.new()
+									add_child(_ui_layer)
 																													
-																													_hud_root = Control.new()
-																													_hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-																													_hud_root.mouse_filter = Control.M
-																								SE_FILTER_IGNORE
-																								_hud_root.visible = false
-																								_ui_layer.add_child(_hud_root)
+									_hud_root = Control.new()
+									_hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+									_hud_root.mouse_filter = Control.M
+						SE_FILTER_IGNORE
+						_hud_root.visible = false
+						_ui_layer.add_child(_hud_root)
 																								
 																								# Status card
-																								var panel := PanelContainer.new()
-																								panel.position = Vector2(18, 18)
-																								panel.custom_minimum_size = Vector2(340, 0)
-																								panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-																								panel.add_theme_stylebox_override("panel", _card_style(Color(0.95, 0.58, 0.28, 0.85)))
-																								_hud_root.add_child(panel)
+						var panel := PanelContainer.new()
+						panel.position = Vector2(18, 18)
+						panel.custom_minimum_size = Vector2(340, 0)
+						panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+						panel.add_theme_stylebox_override("panel", _card_style(Color(0.95, 0.58, 0.28, 0.85)))
+						_hud_root.add_child(panel)
 																								
-																								var box := VBoxContainer.new()
-																								box.add_theme_constant_override("separation", 4)
-																								panel.add_child(box)
+						var box := VBoxContainer.new()
+						box.add_theme_constant_override("separation", 4)
+						panel.add_child(box)
 																								
-																								_zone_label = Label.new()
-																								_zone_label.text = "FIRE & MIST  |  Misty Meadow"
-																								_zone_label.add_theme_font_size_override("font_size", 17)
-																								_zone_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.68))
-																								box.add_child(_zone_label)_stats_label = Label.new()
-																								_stats_label.add_theme_font_size_override("font_size", 13)
-																								box.add_child(_stats_label)
+						_zone_label = Label.new()
+						_zone_label.text = "FIRE & MIST  |  Misty Meadow"
+						_zone_label.add_theme_font_size_override("font_size", 17)
+						_zone_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.68))
+						box.add_child(_zone_label)_stats_label = Label.new()
+						_stats_label.add_theme_font_size_override("font_size", 13)
+						box.add_child(_stats_label)
 																								
-																								_mode_label = Label.new()
-																								_mode_label.add_theme_font_size_override("font_size", 13)
-																								_mode_label.add_theme_color_override("font_color", Color(0.75, 0.87, 1.0))
-																								box.add_child(_mode_label)
+						_mode_label = Label.new()
+						_mode_label.add_theme_font_size_override("font_size", 13)
+						_mode_label.add_theme_color_override("font_color", Color(0.75, 0.87, 1.0))
+						box.add_child(_mode_label)
 																								
-																								_timer_label = Label.new()
-																								_timer_label.text = "Time: 00:00"
-																								_timer_label.add_theme_font_size_override("font_size", 12)
-																								_timer_label.add_theme_color_override("font_color", Color(0.78, 0.80, 0.88))
-																								box.add_child(_timer_label)
+						_timer_label = Label.new()
+						_timer_label.text = "Time: 00:00"
+						_timer_label.add_theme_font_size_override("font_size", 12)
+						_timer_label.add_theme_color_override("font_color", Color(0.78, 0.80, 0.88))
+						box.add_child(_timer_label)
 																								
-																								_warmth_bar = _add_bar(box, "Warmth", Color(0.95, 0.34, 0.28))
-																								_fuel_bar = _add_bar(box, "Lantern", Color(1.0, 0.68, 0.22))
-																								_stamina_bar = _add_bar(box, "Stamina", Color(0.35, 0.82, 0.64))
+						_warmth_bar = _add_bar(box, "Warmth", Color(0.95, 0.34, 0.28))
+						_fuel_bar = _add_bar(box, "Lantern", Color(1.0, 0.68, 0.22))
+						_stamina_bar = _add_bar(box, "Stamina", Color(0.35, 0.82, 0.64))
 																								
 																								# Compass
-																								_compass_label = Label.new()
-																								_compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								_compass_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-																								_compass_label.offset_left = -260
-																								_compass_label.offset_right = 260
-																								_compass_label.offset_top = 18
-																								_compass_label.offset_bottom = 44
-																								_compass_label.add_theme_font_size_override("font_size", 15)
-																								_compass_label.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0, 0.92))
-																								_hud_root.add_child(_compass_label)
+						_compass_label = Label.new()
+						_compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						_compass_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+						_compass_label.offset_left = -260
+						_compass_label.offset_right = 260
+						_compass_label.offset_top = 18
+						_compass_label.offset_bottom = 44
+						_compass_label.add_theme_font_size_override("font_size", 15)
+						_compass_label.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0, 0.92))
+						_hud_root.add_child(_compass_label)
 																								
 																								# Radar minimap
-																								_radar = RadarMap.new()
-																								_radar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-																								_radar.offset_left = -168
-																								_radar.offset_top = 18
-																								_radar.offset_right = -18
-																								_radar.offset_bottom = 168
-																								_radar.shrines = _shrines
-																								_radar.wisps = _wisps
-																								_radar.sparks = _sparks
-																								_radar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-																								_hud_root.add_child(_radar)
+						_radar = RadarMap.new()
+						_radar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+						_radar.offset_left = -168
+						_radar.offset_top = 18
+						_radar.offset_right = -18
+						_radar.offset_bottom = 168
+						_radar.shrines = _shrines
+						_radar.wisps = _wisps
+						_radar.sparks = _sparks
+						_radar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+						_hud_root.add_child(_radar)
 																								
 																								# Crosshair
-																								var crosshair := ColorRect.new()
-																								crosshair.size = Vector2(4, 4)
-																								crosshair.color = Color(1.0, 1.0, 1.0, 0.78)
-																								crosshair.set_anchors_preset(Control.PRESET_CENTER)
-																								crosshair.offset_left = -2
-																								crosshair.offset_top = -2
-																								crosshair.offset_right = 2
-																								crosshair.offset_bottom = 2
-																								crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-																								_hud_root.add_child(crosshair)
+						var crosshair := ColorRect.new()
+						crosshair.size = Vector2(4, 4)
+						crosshair.color = Color(1.0, 1.0, 1.0, 0.78)
+						crosshair.set_anchors_preset(Control.PRESET_CENTER)
+						crosshair.offset_left = -2
+						crosshair.offset_top = -2
+						crosshair.offset_right = 2
+						crosshair.offset_bottom = 2
+						crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+						_hud_root.add_child(crosshair)
 																								
 																								# Prompt & Lore popup
-																								_prompt_label = Label.new()
-																								_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-																								_prompt_label.offset_left = -280
-																								_prompt_label.offset_right = 280
-																								_prompt_label.offset_top = -105
-																								_prompt_label.offset_bottom = -75
-																								_prompt_label.add_theme_font_size_override("font_size", 17)
-																								_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56))
-																								_hud_root.add_child(_prompt_label)
+						_prompt_label = Label.new()
+						_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+						_prompt_label.offset_left = -280
+						_prompt_label.offset_right = 280
+						_prompt_label.offset_top = -105
+						_prompt_label.offset_bottom = -75
+						_prompt_label.add_theme_font_size_override("font_size", 17)
+						_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56))
+						_hud_root.add_child(_prompt_label)
 																								
-																								_lore_panel = PanelContainer.new()
-																								_lore_panel.visible = false
-																								_lore_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-																								_lore_panel.offset_left = -290
-																								_lore_panel.offset_right = 290
-																								_lore_panel.offset_top = -218
-																								_lore_panel.offset_bottom = -120
-																								_lore_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-																								_lore_panel.add_theme_stylebox_override("panel", _card_style(Color(1.0, 0.74, 0.36, 0.9)))
-																								_hud_root.add_child(_lore_panel)
+						_lore_panel = PanelContainer.new()
+						_lore_panel.visible = false
+						_lore_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+						_lore_panel.offset_left = -290
+						_lore_panel.offset_right = 290
+						_lore_panel.offset_top = -218
+						_lore_panel.offset_bottom = -120
+						_lore_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+						_lore_panel.add_theme_stylebox_override("panel", _card_style(Color(1.0, 0.74, 0.36, 0.9)))
+						_hud_root.add_child(_lore_panel)
 																								
-																								var lore_box := VBoxContainer.new()
-																								lore_box.add_theme_constant_override("separation", 4)
-																								_lore_panel.add_child(lore_box)
+						var lore_box := VBoxContainer.new()
+						lore_box.add_theme_constant_override("separation", 4)
+						_lore_panel.add_child(lore_box)
 																								
-																								_lore_title = Label.new()
-																								_lore_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								_lore_title.add_theme_font_size_override("font_size", 16)
-																								_lore_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
-																								lore_box.add_child(_lore_title)
+						_lore_title = Label.new()
+						_lore_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						_lore_title.add_theme_font_size_override("font_size", 16)
+						_lore_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+						lore_box.add_child(_lore_title)
 																								
-																								_lore_body = Label.new()
-																								_lore_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								_lore_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-																								_lore_body.add_theme_font_size_override("font_size", 13)
-																								lore_box.add_child(_lore_body)
+						_lore_body = Label.new()
+						_lore_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						_lore_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+						_lore_body.add_theme_font_size_override("font_size", 13)
+						lore_box.add_child(_lore_body)
 																								
-																								_banner_label = Label.new()
-																								_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								_banner_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-																								_banner_label.offset_left = -300
-																								_banner_label.offset_right = 300
-																								_banner_label.offset_top = 60
-																								_banner_label.offset_bottom = 96
-																								_banner_label.add_theme_font_size_override("font_size", 22)
-																								_banner_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.45))
-																								_hud_root.add_child(_banner_label)
+						_banner_label = Label.new()
+						_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						_banner_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+						_banner_label.offset_left = -300
+						_banner_label.offset_right = 300
+						_banner_label.offset_top = 60
+						_banner_label.offset_bottom = 96
+						_banner_label.add_theme_font_size_override("font_size", 22)
+						_banner_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.45))
+						_hud_root.add_child(_banner_label)
 																								
-																								var controls := Label.new()
-																								controls.text = "WASD: Move | Shift: Sprint | Space x2/Hold: Double Jump & Glide | F: Dash | V: 1st/3rd | Q/1-3: Mode | E: Interact | R: Pulse | Tab: Journal"
-																								controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-																								controls.offset_left = 18
-																								controls.offset_top = -28
-																								controls.offset_right = 1240
-																								controls.offset_bottom = -8
-																								controls.add_theme_font_size_override("font_size", 12)
-																								controls.add_theme_color_override("font_color", Color(0.86, 0.88, 0.94, 0.78))
-																								_hud_root.add_child(controls)
+						var controls := Label.new()
+						controls.text = "WASD: Move | Shift: Sprint | Space x2/Hold: Double Jump & Glide | F: Dash | V: 1st/3rd | Q/1-3: Mode | E: Interact | R: Pulse | Tab: Journal"
+						controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+						controls.offset_left = 18
+						controls.offset_top = -28
+						controls.offset_right = 1240
+						controls.offset_bottom = -8
+						controls.add_theme_font_size_override("font_size", 12)
+						controls.add_theme_color_override("font_color", Color(0.86, 0.88, 0.94, 0.78))
+						_hud_root.add_child(controls)
 																								
-																								_build_intro_screen()
-																								_build_pause_menu()
+						_build_intro_screen()
+						_build_pause_menu()
 																								
 																								
-																								func _build_intro_screen() -> void:
-																									_intro_panel = ColorRect.new()
-																									_intro_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-																									_intro_panel.color = Color(0.04, 0.05, 0.10, 0.68)
-																									_ui_layer.add_child(_intro_panel)
+						func _build_intro_screen() -> void:
+							_intro_panel = ColorRect.new()
+							_intro_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+							_intro_panel.color = Color(0.04, 0.05, 0.10, 0.68)
+							_ui_layer.add_child(_intro_panel)
 																									
-																									var center := CenterContainer.new()
-																									center.set_anchors_preset(Control.PRESET_FULL_RECT)
-																									_inte
-																								ro_panel.add_child(center)
+							var center := CenterContainer.new()
+							center.set_anchors_preset(Control.PRESET_FULL_RECT)
+							_inte
+						ro_panel.add_child(center)
 																								
-																								var card := PanelContainer.new()
-																								card.custom_minimum_size = Vector2(620, 0)
-																								card.add_theme_stylebox_override("panel", _card_style(Color(1.0, 0.62, 0.26, 0.92)))
-																								center.add_child(card)
+						var card := PanelContainer.new()
+						card.custom_minimum_size = Vector2(620, 0)
+						card.add_theme_stylebox_override("panel", _card_style(Color(1.0, 0.62, 0.26, 0.92)))
+						center.add_child(card)
 																								
-																								var box := VBoxContainer.new()
-																								box.add_theme_constant_override("separation", 12)
-																								card.add_child(box)
+						var box := VBoxContainer.new()
+						box.add_theme_constant_override("separation", 12)
+						card.add_child(box)
 																								
-																								var title := Label.new()
-																								title.text = GameData.GAME_INTRO_TOTe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								title.add_theme_font_size_override("font_size", 36)
-																								title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
-																								box.add_child(title)
+						var title := Label.new()
+						title.text = GameData.GAME_INTRO_TOTe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						title.add_theme_font_size_override("font_size", 36)
+						title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
+						box.add_child(title)
 																								
-																								var sub := Label.new()
-																								sub.text = GameData.GAME_INTRO_SUBTITLE
-																								sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								sub.add_theme_font_size_override("font_size", 16)
-																								sub.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0))
-																								box.add_child(sub)
+						var sub := Label.new()
+						sub.text = GameData.GAME_INTRO_SUBTITLE
+						sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						sub.add_theme_font_size_override("font_size", 16)
+						sub.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0))
+						box.add_child(sub)
 																								
-																								var body := Label.new()
-																								body.text = GameData.GAME_INTRO_BODY
-																								body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-																								body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																								body.add_theme_font_size_override("font_size", 14)
-																								box.add_child(body)
+						var body := Label.new()
+						body.text = GameData.GAME_INTRO_BODY
+						body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+						body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						body.add_theme_font_size_override("font_size", 14)
+						box.add_child(body)
 																								
-																								var btn_row := HBoxContainer.new()
-																								btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-																								btn_row.add_theme_constant_override("separation", 14)
-																								box.add_child(btn_row)
+						var btn_row := HBoxContainer.new()
+						btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+						btn_row.add_theme_constant_override("separation", 14)
+						box.add_child(btn_row)
 																								
-																								var start_btn := Button.new()
-																								start_btn.text = "New Journey"
-																								start_btn.custom_minimum_size = Vector2(160, 40)
-																								start_btn.pressed.connect(_start_new_game)
-																								btn_row.add_child(start_btn)
+						var start_btn := Button.new()
+						start_btn.text = "New Journey"
+						start_btn.custom_minimum_size = Vector2(160, 40)
+						start_btn.pressed.connect(_start_new_game)
+						btn_row.add_child(start_btn)
 																								
-																								_continue_btn = Button.new()
-																								_continue_btn.text = "Continue Saved"
-																								_continue_btn.custom_minimum_size = Vector2(160, 40)
-																								_continue_btn.disabled = not GameData.SaveManager.has_save()
-																								_continue_btn.pressed.connect(_continue_saved_game)
-																								btn_row.add_child(_continue_btn)
+						_continue_btn = Button.new()
+						_continue_btn.text = "Continue Saved"
+						_continue_btn.custom_minimum_size = Vector2(160, 40)
+						_continue_btn.disabled = not GameData.SaveManager.has_save()
+						_continue_btn.pressed.connect(_continue_saved_game)
+						btn_row.add_child(_continue_btn)
 																								
-																								_intro_quality_btn = Button.new()
-																								_intro_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
-																								_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
-																								_intro_quality_btn.pressed.connect(_toggle_graphics_quality)
-																								box.add_child(_intro_quality_btn)
+						_intro_quality_btn = Button.new()
+						_intro_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
+						_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
+						_intro_quality_btn.pressed.connect(_toggle_graphics_quality)
+						box.add_child(_intro_quality_btn)
 																								
 																								
-																								func _build_pause_menu() -> void:
-																									_pause_panel = ColorRect.new()
-																									_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-																									_pause_panel.color = Color(0.04, 0.05, 0.10, 0.78)
-																									_pause_panel.visible = false
-																									_ui_layer.add_child(_pause_panel)
+						func _build_pause_menu() -> void:
+							_pause_panel = ColorRect.new()
+							_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+							_pause_panel.color = Color(0.04, 0.05, 0.10, 0.78)
+							_pause_panel.visible = false
+							_ui_layer.add_child(_pause_panel)
 																									
-																									var center := CenterContainer.new()
-																									center.set_anchors_preset(Control.PRESET_FULL_RECT)
-																									_pause_panel.add_child(center)
+							var center := CenterContainer.new()
+							center.set_anchors_preset(Control.PRESET_FULL_RECT)
+							_pause_panel.add_child(center)
 																									
-																									var card := PanelContainer.new()
-																									card.custom_minimum_size = Vector2(640, 460)
-																									card.add_theme_stylebox_override("panel", _card_style(Color(0.55, 0.78, 1.0, 0.88)))
-																									center.add_child(card)
+							var card := PanelContainer.new()
+							card.custom_minimum_size = Vector2(640, 460)
+							card.add_theme_stylebox_override("panel", _card_style(Color(0.55, 0.78, 1.0, 0.88)))
+							center.add_child(card)
 																									
-																									var box := VBoxContainer.new()
-																									box.add_theme_constant_override("separation", 10)
-																									card.add_child(box)
+							var box := VBoxContainer.new()
+							box.add_theme_constant_override("separation", 10)
+							card.add_child(box)
 																									
-																									var header := Label.new()
-																									header.text = "PAUSED  |  VALLEY JOURNAL"
-																									header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																									header.add_theme_font_size_override("font_size", 22)
-																									header.add_theme_color_override("font_color", Color(1.0, 0.86, 0.56))
-																									box.add_child(header)
+							var header := Label.new()
+							header.text = "PAUSED  |  VALLEY JOURNAL"
+							header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+							header.add_theme_font_size_override("font_size", 22)
+							header.add_theme_color_override("font_color", Color(1.0, 0.86, 0.56))
+							box.add_child(header)
 																									
-																									var scroll := ScrollContainer.new()
-																									scroll.custom_minimum_size = Vector2(600, 310)
-																									box.add_child(scroll)
+							var scroll := ScrollContainer.new()
+							scroll.custom_minimum_size = Vector2(600, 310)
+							box.add_child(scroll)
 																									
-																									_journal_text = RichTextLabel.new()
-																									_journal_text.bbcode_enabled = true
-																									_journal_text.fit_content = true
-																									_journal_text.custom_minimum_size = Vector2(580, 300)
-																									scroll.add_child(_journal_text)
+							_journal_text = RichTextLabel.new()
+							_journal_text.bbcode_enabled = true
+							_journal_text.fit_content = true
+							_journal_text.custom_minimum_size = Vector2(580, 300)
+							scroll.add_child(_journal_text)
 																									
-																									var row := HBoxContainer.new()
-																									row.alignment = BoxContainer.ALIGNMENT_CENTER
-																									row.add_theme_constant_override("separation", 10)
-																									box.add_child(row)
+							var row := HBoxContainer.new()
+							row.alignment = BoxContainer.ALIGNMENT_CENTER
+							row.add_theme_constant_override("separation", 10)
+							box.add_child(row)
 																									
-																									var resume_btn := Button.new()
-																									resume_btn.text = "Resume [Tab]"
-																									resume_btn.custom_minimum_size = Vector2(125, 36)
-																									resume_btn.pressed.connect(_toggle_pause)
-																									row.add_child(resume_btn)
+							var resume_btn := Button.new()
+							resume_btn.text = "Resume [Tab]"
+							resume_btn.custom_minimum_size = Vector2(125, 36)
+							resume_btn.pressed.connect(_toggle_pause)
+							row.add_child(resume_btn)
 																									
-																									var save_btn := Button.new()
-																									save_btn.text = "Save Game"
-																									save_btn.custom_minimum_size = Vector2(115, 36)
-																									save_btn.pressed.connect(_save_current_game)
-																									row.add_child(save_btn)
+							var save_btn := Button.new()
+							save_btn.text = "Save Game"
+							save_btn.custom_minimum_size = Vector2(115, 36)
+							save_btn.pressed.connect(_save_current_game)
+							row.add_child(save_btn)
 																									
-																									_quality_btn = Button.new()
-																									_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
-																									_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
-																									_intro_quality_btn.pressed.connect(_toggle_graphics_quality)
-																									box.add_child(_intro_quality_btn)
+							_quality_btn = Button.new()
+							_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
+							_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
+							_intro_quality_btn.pressed.connect(_toggle_graphics_quality)
+							box.add_child(_intro_quality_btn)
 																									
 																									
-																									func _build_pause_menu() -> void:
-																										_pause_panel = ColorRect.new()
-																										_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-																										_pause_panel.color = Color(0.04, 0.05, 0.10, 0.78)
-																										_pause_panel.visible = false
-																										_ui_layer.add_child(_pause_panel)
+							func _build_pause_menu() -> void:
+								_pause_panel = ColorRect.new()
+								_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+								_pause_panel.color = Color(0.04, 0.05, 0.10, 0.78)
+								_pause_panel.visible = false
+								_ui_layer.add_child(_pause_panel)
 																										
-																										var center := CenterContainer.new()
-																										center.set_anchors_preset(Control.PRESET_FULL_RECT)
-																										_pause_panel.add_child(center)
+								var center := CenterContainer.new()
+								center.set_anchors_preset(Control.PRESET_FULL_RECT)
+								_pause_panel.add_child(center)
 																										
-																										var card := PanelContainer.new()
-																										card.custom_minimum_size = Vector2(640, 460)
-																										card.add_theme_stylebox_override("panel", _card_style(Color(0.55, 0.78, 1.0, 0.88)))
-																										center.add_child(card)
+								var card := PanelContainer.new()
+								card.custom_minimum_size = Vector2(640, 460)
+								card.add_theme_stylebox_override("panel", _card_style(Color(0.55, 0.78, 1.0, 0.88)))
+								center.add_child(card)
 																										
-																										var box := VBoxContainer.new()
-																										box.add_theme_constant_override("separation", 10)
-																										card.add_child(box)
+								var box := VBoxContainer.new()
+								box.add_theme_constant_override("separation", 10)
+								card.add_child(box)
 																										
-																										var header := Label.new()
-																										header.text = "PAUSED  |  VALLEY JOURNAL"
-																										header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-																										header.add_theme_font_size_override("font_size", 22)
-																										header.add_theme_color_override("font_color", Color(1.0, 0.86, 0.56))
-																										box.add_child(header)
+								var header := Label.new()
+								header.text = "PAUSED  |  VALLEY JOURNAL"
+								header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+								header.add_theme_font_size_override("font_size", 22)
+								header.add_theme_color_override("font_color", Color(1.0, 0.86, 0.56))
+								box.add_child(header)
 																										
-																										var scroll := ScrollContainer.new()
-																										scroll.custom_minimum_size = Vector2(600, 310)
-																										box.add_child(scroll)
+								var scroll := ScrollContainer.new()
+								scroll.custom_minimum_size = Vector2(600, 310)
+								box.add_child(scroll)
 																										
-																										_journal_text = RichTextLabel.new()
-																										_journal_text.bbcode_enabled = true
-																										_journal_text.fit_content = true
-																										_journal_text.custom_minimum_size = Vector2(580, 300)
-																										scroll.add_child(_journal_text)
+								_journal_text = RichTextLabel.new()
+								_journal_text.bbcode_enabled = true
+								_journal_text.fit_content = true
+								_journal_text.custom_minimum_size = Vector2(580, 300)
+								scroll.add_child(_journal_text)
 																										
-																										var row := HBoxContainer.new()
-																										row.alignment = BoxContainer.ALIGNMENT_CENTER
-																										row.add_theme_constant_override("separation", 10)
-																										box.add_child(row)
+								var row := HBoxContainer.new()
+								row.alignment = BoxContainer.ALIGNMENT_CENTER
+								row.add_theme_constant_override("separation", 10)
+								box.add_child(row)
 																										
-																										var resume_btn := Button.new()
-																										resume_btn.text = "Resume [Tab]"
-																										resume_btn.custom_minimum_size = Vector2(125, 36)
-																										resume_btn.pressed.connect(_toggle_pause)
-																										row.add_child(resume_btn)
+								var resume_btn := Button.new()
+								resume_btn.text = "Resume [Tab]"
+								resume_btn.custom_minimum_size = Vector2(125, 36)
+								resume_btn.pressed.connect(_toggle_pause)
+								row.add_child(resume_btn)
 																										
-																										var save_btn := Button.new()
-																										save_btn.text = "Save Game"
-																										save_btn.custom_minimum_size = Vector2(115, 36)
-																										save_btn.pressed.connect(_save_current_game)
-																										row.add_child(save_btn)
+								var save_btn := Button.new()
+								save_btn.text = "Save Game"
+								save_btn.custom_minimum_size = Vector2(115, 36)
+								save_btn.pressed.connect(_save_current_game)
+								row.add_child(save_btn)
 																										
-																										_quality_btn = Button.new()
-																										_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
-																										_quality_btn.custom_minimum_size = Vector2(220, 36)
-																										_quality_btn.pressed.connect(_toggle_graphics_quality)
-																										row.add_child(_quality_btn)
+								_quality_btn = Button.new()
+								_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
+								_quality_btn.custom_minimum_size = Vector2(220, 36)
+								_quality_btn.pressed.connect(_toggle_graphics_quality)
+								row.add_child(_quality_btn)
 																										
-																										var reset_btn := Button.new()
-																										reset_btn.text = "New Journey"
-																										reset_btn.custom_minimum_size = Vector2(115, 36)
-																										reset_btn.pressed.connect(_restart_world)
-																										row.add_child(reset_btn)
+								var reset_btn := Button.new()
+								reset_btn.text = "New Journey"
+								reset_btn.custom_minimum_size = Vector2(115, 36)
+								reset_btn.pressed.connect(_restart_world)
+								row.add_child(reset_btn)
 																										
 																										
-																										func _card_style(border: Color) -> StyleBoxFlat:
-																											var style := StyleBoxFlat.new()
-																											style.bg_color = Color(0.07, 0.08, 0.13, 0.80)
-																											style.border_color = border
-																											style.set_border_width_all(2)
-																											style.set_corner_radius_all(8)
-																											style.set_content_margin_all(12)
-																											return style
+								func _card_style(border: Color) -> StyleBoxFlat:
+									var style := StyleBoxFlat.new()
+									style.bg_color = Color(0.07, 0.08, 0.13, 0.80)
+									style.border_color = border
+									style.set_border_width_all(2)
+									style.set_corner_radius_all(8)
+									style.set_content_margin_all(12)
+									return style
 																											
 																											
-																											func _add_bar(parent: VBoxContainer, label_text: String, fill_color: Color) -> ProgressBar:
-																												var row := HBoxContai
+									func _add_bar(parent: VBoxContainer, label_text: String, fill_color: Color) -> ProgressBar:
+										var row := HBoxContainer.new()
+										row.add_theme_constant_override("separation", 8)
+										parent.add_child(row)
+																												
+										var lbl := Label.new()
+										lbl.text = label_text
+										lbl.custom_minimum_size = Vector2(58, 0)
+										lbl.add_theme_font_size_override("font_size", 12)
+										row.add_child(lbl)
+																												
+										var bar := ProgressBar.new()
+										bar.custom_minimum_size = Vector2(240, 12)
+										bar.show_percentage = false
+										bar.max_value = 100.0
+										bar.value = 100.0
+																												
+										var bg := StyleBoxFlat.new()
+										bg.bg_color = Color(0.14, 0.15, 0.22, 0.9)
+										bg.set_corner_radius_all(4)
+										bar.add_theme_stylebox_override("background", bg)
+																												
+										var fg := StyleBoxFlat.new()
+										fg.bg_color = fill_color
+										fg.set_corner_radius_all(4)
+										bar.add_theme_stylebox_override("fill", fg)
+																												
+										row.add_child(bar)
+										return bar
+																												
+																												
+										func _start_new_game() -> void:
+											GameData.SaveManager.clear_save()
+											_in_intro = false
+											_intro_panel.visible = false
+											_hud_root.visible = true
+											_player.rotation.y = 0.0
+											_player.set_controls_locked(false)
+											_attach_wisp_targets()
+											_audio.play("mode")
+																													
+																													
+											func _continue_saved_game() -> void:
+												var data: Dictionary = GameData.SaveManager.load_game()
+												if data.is_empty():
+													_start_new_game()
+													return
+													
+													_collected_spark_ids = data.get("sparks", [])
+													for s in _sparks:
+														if s["id"] in _collected_spark_ids and is_instance_valid(s["area"]):
+															s["area"].queue_free()
+															
+															var lit_ids: Array = data.get("shrines", [])
+															_shrines_lit = 0
+															for sh in _shrines:
+																if sh.shrine_id in lit_ids:
+																	sh.ignite(true)
+																	_shrines_lit += 1
+																	
+																	var tab_ids: Array = data.get("tablets", [])
+																	_tablets_read = 0
+																	for tb in _tablets:
+																		if tb.tablet_id in tab_ids:
+																			tb.mark_discovered()
+																			_tablets_read += 1
+																			
+																			var pos_arr: Array = data.get("player_pos", [0.0, 5.0, 12.0])
+																			if pos_arr.size() == 3:
+																				
+													
+																															
 																								
