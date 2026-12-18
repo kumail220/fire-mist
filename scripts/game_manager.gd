@@ -312,6 +312,81 @@ func _setup_atmosphere() -> void:
 																								crosshair.offset_top = -2
 																								crosshair.offset_right = 2
 																								crosshair.offset_bottom = 2
-																								crosshair.mous
+																								crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+																								_hud_root.add_child(crosshair)
+																								
+																								# Prompt & Lore popup
+																								_prompt_label = Label.new()
+																								_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+																								_prompt_label.offset_left = -280
+																								_prompt_label.offset_right = 280
+																								_prompt_label.offset_top = -105
+																								_prompt_label.offset_bottom = -75
+																								_prompt_label.add_theme_font_size_override("font_size", 17)
+																								_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56))
+																								_hud_root.add_child(_prompt_label)
+																								
+																								_lore_panel = PanelContainer.new()
+																								_lore_panel.visible = false
+																								_lore_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+																								_lore_panel.offset_left = -290
+																								_lore_panel.offset_right = 290
+																								_lore_panel.offset_top = -218
+																								_lore_panel.offset_bottom = -120
+																								_lore_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+																								_lore_panel.add_theme_stylebox_override("panel", _card_style(Color(1.0, 0.74, 0.36, 0.9)))
+																								_hud_root.add_child(_lore_panel)
+																								
+																								var lore_box := VBoxContainer.new()
+																								lore_box.add_theme_constant_override("separation", 4)
+																								_lore_panel.add_child(lore_box)
+																								
+																								_lore_title = Label.new()
+																								_lore_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								_lore_title.add_theme_font_size_override("font_size", 16)
+																								_lore_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+																								lore_box.add_child(_lore_title)
+																								
+																								_lore_body = Label.new()
+																								_lore_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								_lore_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+																								_lore_body.add_theme_font_size_override("font_size", 13)
+																								lore_box.add_child(_lore_body)
+																								
+																								_banner_label = Label.new()
+																								_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																								_banner_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+																								_banner_label.offset_left = -300
+																								_banner_label.offset_right = 300
+																								_banner_label.offset_top = 60
+																								_banner_label.offset_bottom = 96
+																								_banner_label.add_theme_font_size_override("font_size", 22)
+																								_banner_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.45))
+																								_hud_root.add_child(_banner_label)
+																								
+																								var controls := Label.new()
+																								controls.text = "WASD: Move | Shift: Sprint | Space x2/Hold: Double Jump & Glide | F: Dash | V: 1st/3rd | Q/1-3: Mode | E: Interact | R: Pulse | Tab: Journal"
+																								controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+																								controls.offset_left = 18
+																								controls.offset_top = -28
+																								controls.offset_right = 1240
+																								controls.offset_bottom = -8
+																								controls.add_theme_font_size_override("font_size", 12)
+																								controls.add_theme_color_override("font_color", Color(0.86, 0.88, 0.94, 0.78))
+																								_hud_root.add_child(controls)
+																								
+																								_build_intro_screen()
+																								_build_pause_menu()
+																								
+																								
+																								func _build_intro_screen() -> void:
+																									_intro_panel = ColorRect.new()
+																									_intro_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+																									_intro_panel.color = Color(0.04, 0.05, 0.10, 0.68)
+																									_ui_layer.add_child(_intro_panel)
+																									
+																									var center := CenterContainer.new()
+																									center.s
 																								
 																								
