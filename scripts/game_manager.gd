@@ -441,6 +441,84 @@ func _setup_atmosphere() -> void:
 																								_intro_quality_btn = Button.new()
 																								_intro_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
 																								_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
-																								_intro_quality_btn.pressed
+																								_intro_quality_btn.pressed.connect(_toggle_graphics_quality)
+																								box.add_child(_intro_quality_btn)
 																								
+																								
+																								func _build_pause_menu() -> void:
+																									_pause_panel = ColorRect.new()
+																									_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+																									_pause_panel.color = Color(0.04, 0.05, 0.10, 0.78)
+																									_pause_panel.visible = false
+																									_ui_layer.add_child(_pause_panel)
+																									
+																									var center := CenterContainer.new()
+																									center.set_anchors_preset(Control.PRESET_FULL_RECT)
+																									_pause_panel.add_child(center)
+																									
+																									var card := PanelContainer.new()
+																									card.custom_minimum_size = Vector2(640, 460)
+																									card.add_theme_stylebox_override("panel", _card_style(Color(0.55, 0.78, 1.0, 0.88)))
+																									center.add_child(card)
+																									
+																									var box := VBoxContainer.new()
+																									box.add_theme_constant_override("separation", 10)
+																									card.add_child(box)
+																									
+																									var header := Label.new()
+																									header.text = "PAUSED  |  VALLEY JOURNAL"
+																									header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+																									header.add_theme_font_size_override("font_size", 22)
+																									header.add_theme_color_override("font_color", Color(1.0, 0.86, 0.56))
+																									box.add_child(header)
+																									
+																									var scroll := ScrollContainer.new()
+																									scroll.custom_minimum_size = Vector2(600, 310)
+																									box.add_child(scroll)
+																									
+																									_journal_text = RichTextLabel.new()
+																									_journal_text.bbcode_enabled = true
+																									_journal_text.fit_content = true
+																									_journal_text.custom_minimum_size = Vector2(580, 300)
+																									scroll.add_child(_journal_text)
+																									
+																									var row := HBoxContainer.new()
+																									row.alignment = BoxContainer.ALIGNMENT_CENTER
+																									row.add_theme_constant_override("separation", 10)
+																									box.add_child(row)
+																									
+																									var resume_btn := Button.new()
+																									resume_btn.text = "Resume [Tab]"
+																									resume_btn.custom_minimum_size = Vector2(125, 36)
+																									resume_btn.pressed.connect(_toggle_pause)
+																									row.add_child(resume_btn)
+																									
+																									var save_btn := Button.new()
+																									save_btn.text = "Save Game"
+																									save_btn.custom_minimum_size = Vector2(115, 36)
+																									save_btn.pressed.connect(_save_current_game)
+																									row.add_child(save_btn)
+																									
+																									_quality_btn = Button.new()
+																									_quality_btn.text = "Graphics: High (Volumetric + SSAO)"
+																									_intro_quality_btn.custom_minimum_size = Vector2(240, 36)
+																									_intro_quality_btn.pressed.connect(_toggle_graphics_quality)
+																									box.add_child(_intro_quality_btn)
+																									
+																									
+																									func _build_pause_menu() -> void:
+																										_pause_panel = ColorRect.new()
+																										_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+																										_pause_panel.color = Color(0.04, 0.05, 0.10, 0.78)
+																										_pause_panel.visible = false
+																										_ui_layer.add_child(_pause_panel)
+																										
+																										var center := CenterContainer.new()
+																										center.set_anchors_preset(Control.PRESET_FULL_RECT)
+																										_pause_panel.add_child(center)
+																										
+																										var card := PanelContainer.new()
+																										card.custom_minimum_size = Vector2(640, 460)
+																										card.add_theme_stylebox_override("panel", _card_style(Color(0.55, 0.78, 1.0, 0.88)))
+																										center.
 																								
