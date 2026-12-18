@@ -212,4 +212,53 @@ func _setup_atmosphere() -> void:
 																								add_child(shrine)
 																								shrine.setup(data)
 																								shrine.player_entered.connect(_on_shrine_entered)
-																								shrine.player_exited
+																								shrine.player_exitedconnect(_on_shrine_exited)
+																								_shrines.append(shrine)
+																								
+																								for data in GameData.TABLETS:
+																											var tablet := WorldEntities.MemoryTablet.new()
+																											add_child(tablet)
+																											tablet.setup(data)
+																											tablet.player_entered.connect(_on_tablet_entered)
+																											tablet.player_exited.connect(_on_tablet_exited)
+																											_tablets.append(tablet)
+																											
+																											for i in range(GameData.WISP_ROUTES.size()):
+																												var route: Array = GameData.WISP_ROUTES[i]
+																												var wisp := WorldEntities.MistWisp.new()
+																												add_child(wisp)
+																												wisp.setup(route[0], route[1], float(i) * 0.21)
+																												wisp.touched_player.connect(_on_wisp_touched)
+																												_wisps.append(wisp)
+																												
+																												
+																												func _build_ui() -> void:
+																													_ui_layer = CanvasLayer.new()
+																													add_child(_ui_layer)
+																													
+																													_hud_root = Control.new()
+																													_hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+																													_hud_root.mouse_filter = Control.M
+																								SE_FILTER_IGNORE
+																								_hud_root.visible = false
+																								_ui_layer.add_child(_hud_root)
+																								
+																								# Status card
+																								var panel := PanelContainer.new()
+																								panel.position = Vector2(18, 18)
+																								panel.custom_minimum_size = Vector2(340, 0)
+																								panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+																								panel.add_theme_stylebox_override("panel", _card_style(Color(0.95, 0.58, 0.28, 0.85)))
+																								_hud_root.add_child(panel)
+																								
+																								var box := VBoxContainer.new()
+																								box.add_theme_constant_override("separation", 4)
+																								panel.add_child(box)
+																								
+																								_zone_label = Label.new()
+																								_zone_label.text = "FIRE & MIST  |  Misty Meadow"
+																								_zone_label.add_theme_font_size_override("font_size", 17)
+																								_zone_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.68))
+																								box.add_child(_zone_label)
+																								
+																								
