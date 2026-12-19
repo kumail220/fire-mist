@@ -651,7 +651,79 @@ func _setup_atmosphere() -> void:
 																			
 																			var pos_arr: Array = data.get("player_pos", [0.0, 5.0, 12.0])
 																			if pos_arr.size() == 3:
+																				_player.global_position = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
 																				
+																				_player.warmth = float(data.get("warmth", 100.0))
+																				_player.fuel = float(data.get("fuel", 100.0))
+																				_play_seconds = float(data.get("play_seconds", 0.0))
+																				_high_graphics = bool(data.get("high_graphics", true))
+																				_apply_graphics_quality()
+																				_advance_dawn_lighting()
+																				_refresh_hud_stats()
+																				
+																				_in_intro = false
+																				_intro_panel.visible = false
+																				_hud_root.visible = true
+																				_player.set_controls_locked(false)
+																				_attach_wisp_targets()
+																				
+																				
+																				func _attach_wisp_targets() -> void:
+																					for w in _wisps:
+																						w._target_player = is_multiplayer_authority()
+																						
+																						func _save_current_game() -> void:
+																							var lit_ids: Array = []
+																							for sh in _shrines:
+																								if sh.is_lit:
+																									lit_ids.append(sh.shrine_id)
+																									var tab_ids: Array = []
+																									for tb in _tablets:
+																										if tb.discovered:
+																											tab_ids.append(tb.tablet_id)
+																											
+																											var state: Dictionary = {
+																												"sparks": _collected_spark_ids,player_pos"shrines": lit_ids,
+																												"tablets": tab_ids,
+																												"player_pos": [_player.global_position.x, _player.global_position.y, _player.global_position.z],
+																												"warmth": _player.warmth,
+																												"fuel": _player.fuel,
+																												"play_seconds": _play_seconds,
+																												"high_graphics": _high_graphics,
+																												}
+																												if GameData.SaveManager.save_game(state):
+																													_show_lore("Progress Saved", "Your journey in the Mist Valley has been saved.")
+																													_audio.play("tablet")
+																													
+																													
+																													func _restart_world() -> void:
+																														GameData.SaveManager.clear_save()
+																														get_tree().reload_current_scene()
+																														
+																														
+																														func _toggle_pause() -> void:
+																															if _in_intro:
+																																return
+																																_is_paused = not _is_paused
+																																_pause_panel.visible = _is_paused
+																																_player.set_controls_locked(_is_paused)
+																																if _is_paused:
+																																	_refresh_journal()
+																																	
+																																	
+																																	func _toggle_graphics_quality() -> void:
+																																		_high_graphics = not _high_graphics
+																																		_apply_graphics_quality()
+																																		_audio.play("mode")
+																																		
+																																		
+																																		func _refresh_journal() -> void:
+																																			var bb: String = "[b]Shrines Ignited (%d / %d)[/b]\n" % [_shrines_lit, GameData.TOTAL_SHRINES]
+																																			for sh in _shrines:
+																																				if sh.is_lit:
+																																					bb += " [color=#ffd27d]%s[/color]: %s\n" % [sh.title, sh.lore]
+																																					else:
+																																						bb += " [color=#7a8499]??? (Unlit Shrine)[olo
 													
 																															
 																								
