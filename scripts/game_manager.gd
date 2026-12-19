@@ -714,143 +714,156 @@ func _on_shrine_exited(shrine: WorldEntities.EmberShrine) -> void:
 	if _nearby_shrine == shrine:
 		_nearby_shrine = null
 		_refresh_prompt()
+
+
 func _on_tablet_entered(tablet: WorldEntities.MemoryTablet) -> void:
-	_nearby_tablet = tablet_refresh_prompt()
-	
-	
-	func _on_tablet_exited(tablet: WorldEntities.MemoryTablet) -> void:
-		if _nearby_tablet == tablet:
-			_nearby_tablet = null
+	_nearby_tablet = tablet
+	_refresh_prompt()
+
+
+func _on_tablet_exited(tablet: WorldEntities.MemoryTablet) -> void:
+	if _nearby_tablet == tablet:
+		_nearby_tablet = null
+		_refresh_prompt()
+
+
+func _refresh_prompt() -> void:
+	if _nearby_shrine != null and not _nearby_shrine.is_lit:
+		if _player.mode == GameData.PlayerMode.LANTERN:
+			_prompt_label.text = "[E] Ignite %s" % _nearby_shrine.title
+		else:
+			_prompt_label.text = "Switch to Fire Lantern [2 or Q] to ignite %s" % _nearby_shrine.title
+		return
+	if _nearby_tablet != null:
+		_prompt_label.text = "[E] Read %s" % _nearby_tablet.title
+		return
+	_prompt_label.text = ""
+
+
+func _on_interact_requested() -> void:
+	if _nearby_shrine != null and not _nearby_shrine.is_lit:
+		if _player.mode != GameData.PlayerMode.LANTERN:
 			_refresh_prompt()
-			
-			
-			func _refresh_prompt() -> void:
-				if _nearby_shrine != null and not _nearby_shrine.is_lit:
-					if _player.mode == GameData.PlayerMode.LANTERN:
-						_prompt_label.text = "[E] Ignite %s" % _nearby_shrine.title
-						else:
-							_prompt_label.text = "Switch to Fire Lantern [2 or Q] to ignite %s" % _nearby_shrine.title
-							return
-							if _nearby_tablet != null:
-								_prompt_label.text = "[E] Read %s" % _nearby_tablet.title
-								return
-								_prompt_label.text = ""
-								
-								
-								func _on_interact_requested() -> void:
-									if _nearby_shrine != null and not _nearby_shrine.is_lit:
-										if _player.mode != GameData.PlayerMode.LANTERN:
-											_refresh_prompt()
-											return
-											if _nearby_shrine.ignite():
-												_shrines_lit += 1
-												_player.add_fuel(50.0)
-												_show_lore(_nearby_shrine.title, _nearby_shrine.lore)
-												_refresh_hud_stats()
-												_refresh_prompt()
-												_advance_dawn_lighting()
-												if _shrines_lit >= GameData.TOTAL_SHRINES:
-													_audio.play("victory", 0.0)
-													else:
-														_audio.play("shrine")
-														return
-														
-														if _nearby_tablet != null:
-															if not _nearby_tablet.discovered:
-																_nearby_tablet.mark_discovered()
-																_tablets_read += 1
-																_refresh_hud_stats()
-																_show_lore(_nearby_tablet.title, _nearby_tablet.body_text)
-																_audio.play("tablet")
-																
-																
-																func _advance_dawn_lighting() -> void:
-																	var frac: float = float(_shrines_lit) / float(GameData.TOTAL_SHRINES)
-																	_env.fog_density = lerpf(GameData.BASE_FOG_DENSITY, GameData.MIN_FOG_DENSITY, frac)
-																	_env.volumetric_fog_density = lerpf(0.013, 0.002, frac) if _high_graphics else 0.0
-																	_sun.light_energy = lerpf(1.25, 1.90, frac)
-																	_sky_mat.sky_top_color = Color(0.11, 0.14, 0.30).lerp(Color(0.24, 0.44, 0.74), frac)
-																	_sky_mat.sky_horizon_color = Color(0.84, 0.44, 0.36).lerp(Color(1.0, 0.74, 0.52), frac)
-																	
-																	
-																	func _on_pulse_requested() -> void:
-																		_audio.play("pulse")
-																		for w in _wisps:
-																			if is_instance_valid(w) and w.global_position.distance_to(_player.global_position) <= 13.0:
-																				w.stun(6.5)
-																				
-																				
-																				func _on_wisp_touched(_wisp: WorldEntities.MistWisp) -> void:
-																					if _player.take_mist_damage(26.0):
-																						_audio.play("hurt")
-																						
-																						
-																						func _on_player_state_changed(mode: int, first_person: bool) -> void:
-																							_audio.play("mode")
-																							_update_state_label(mode, first_person)
-																							_refresh_prompt()
-																							
-																							
-																							func _on_zone_changed(zone_id: String) -> void:
-																								ext = "FIRE & MIST  |  %s" % GameData.get_zone_name(zone_id)
-																								if GameData.ZONES.has(zone_id):
-																									_target_fog_color = GameData.ZONES[zone_id]["fog"]
-																									
-																									
-																									func _update_state_label(mode: int, first_person: bool) -> void:
-																										var mode_name: String = GameData.MODE_NAMES.get(mode, "Wander")
-																										var view_name: String = "1st" if first_person else "3rd"
-																										_mode_label.text = "Mode: %s [Q / 1-3]   |   View: %s [V]" % [mode_name, view_name]
-																										
-																										
-																										func _update_bars(stamina: float, max_stamina: float, fuel: float, max_fuel: float, warmth: float, max_warmth: float) -> void:
-																											_stamina_bar.max_value = max_stamina
-																											_stamina_bar.value = stamina_fuel_bar.max_value = max_fuel
-																											_fuel_bar.value = fuel_warmth_bar.max_value = max_warmth
-																											_warmth_bar.value = warmth
-																											
-																											func _update_compass(yaw_rad: float, spirit_sense_text String) -> void:
-																												var deg: float = fposmod(-rad_to_deg(yaw_rad), 360.0)
-																												var dirs: Array = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-																												var idx: int = int(round(deg / 45.0)) % 8
-																												if spirit_sense_text.is_empty():
-																													_compass_label.text = "Facing: %s (%d)" % [dirs[idx], int(deg)]
-																													else:
-																														_compass_label.text = "Facing: %s   | %s" % [dirs[idx], spirit_sense_text]
-																														
-																														
-																														func _refresh_hud_stats() -> void:
-																															var sparks_n: int = _collected_spark_ids.size()
-																															_stats_label.text = "Sparks: %d / %d  |  Shrines: %d / %d  |  Tablets: %d / %d" % [
-																																sparks_n, GameData.TOTAL_SPARKS,RadarMap_shrines_lit, GameData.TOTAL_SHRINES,RadarMap_tablets_read, GameData.TOTAL_TABLETS,RadarMap]
-																																if _shrines_lit >= GameData.TOTAL_SHRINES and sparks_n >= GameData.TOTAL_SPARKS:
-																																	_banner_label.text = "Dawn Restored! Valley 100% Awakened"
-																																	elif _shrines_lit >= GameData.TOTAL_SHRINES:
-																																		_banner_label.text = "All 6 Shrines Lit! Seek the remaining Sparks"
-																																		
-																																		
-																																		func _show_lore(title: String, body_text: String) -> void:
-																																			_lore_title.text = title_lore_body.text = body_text
-																																			_lore_panel.visible = true
-																																			_lore_timer = 5.5
-																																			
-																																			
-																																			func _nearest_unlit_shrine_hint() -> String:
-																																				var best_dist: float = INFvar best_shrine: WorldEntities.EmberShrin null
-																																				for s in _shrines:
-																																					if s.is_lit:
-																																						continue
-																																						var d: float = _player.global_position.distance_to(s.global_position)
-																																						if d < best_dist:
-																																							best_dist = dbest_shrine = scale
-																																							if best_shrine == null:
-																																								return "All Shrines Lit"
-																																								
-																																								var to_target := Vector2(
-																																									best_shrine.global_position.x - _player.global_position.x,
-																																									best_shrine.global_position.z - _player.global_position.z
-																																									)
-																																									var angle_deg: float = fposmod(rad_to_deg(atan2(to_target.x, -to_target.y)), 360.0)
-																																									var dirs: Array = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-																																									var dir_str: String = dirs[int(round(angle_deg / 45.0)) % 8]
-																																									return "Sense: %s (%dm %s)" % [best_shrine.title, int(best_dist), dir_str]
+			return
+		if _nearby_shrine.ignite():
+			_shrines_lit += 1
+			_player.add_fuel(50.0)
+			_show_lore(_nearby_shrine.title, _nearby_shrine.lore)
+			_refresh_hud_stats()
+			_refresh_prompt()
+			_advance_dawn_lighting()
+			if _shrines_lit >= GameData.TOTAL_SHRINES:
+				_audio.play("victory", 0.0)
+			else:
+				_audio.play("shrine")
+		return
+
+	if _nearby_tablet != null:
+		if not _nearby_tablet.discovered:
+			_nearby_tablet.mark_discovered()
+			_tablets_read += 1
+			_refresh_hud_stats()
+		_show_lore(_nearby_tablet.title, _nearby_tablet.body_text)
+		_audio.play("tablet")
+
+
+func _advance_dawn_lighting() -> void:
+	var frac: float = float(_shrines_lit) / float(GameData.TOTAL_SHRINES)
+	_env.fog_density = lerpf(GameData.BASE_FOG_DENSITY, GameData.MIN_FOG_DENSITY, frac)
+	_env.volumetric_fog_density = lerpf(0.013, 0.002, frac) if _high_graphics else 0.0
+	_sun.light_energy = lerpf(1.25, 1.90, frac)
+	_sky_mat.sky_top_color = Color(0.11, 0.14, 0.30).lerp(Color(0.24, 0.44, 0.74), frac)
+	_sky_mat.sky_horizon_color = Color(0.84, 0.44, 0.36).lerp(Color(1.0, 0.74, 0.52), frac)
+
+
+func _on_pulse_requested() -> void:
+	_audio.play("pulse")
+	for w in _wisps:
+		if is_instance_valid(w) and w.global_position.distance_to(_player.global_position) <= 13.0:
+			w.stun(6.5)
+
+
+func _on_wisp_touched(_wisp: WorldEntities.MistWisp) -> void:
+	if _player.take_mist_damage(26.0):
+		_audio.play("hurt")
+
+
+func _on_player_state_changed(mode: int, first_person: bool) -> void:
+	_audio.play("mode")
+	_update_state_label(mode, first_person)
+	_refresh_prompt()
+
+
+func _on_zone_changed(zone_id: String) -> void:
+	_zone_label.text = "FIRE & MIST  |  %s" % GameData.get_zone_name(zone_id)
+	if GameData.ZONES.has(zone_id):
+		_target_fog_color = GameData.ZONES[zone_id]["fog"]
+
+
+func _update_state_label(mode: int, first_person: bool) -> void:
+	var mode_name: String = GameData.MODE_NAMES.get(mode, "Wander")
+	var view_name: String = "1st" if first_person else "3rd"
+	_mode_label.text = "Mode: %s [Q / 1-3]   |   View: %s [V]" % [mode_name, view_name]
+
+
+func _update_bars(stamina: float, max_stamina: float, fuel: float, max_fuel: float, warmth: float, max_warmth: float) -> void:
+	_stamina_bar.max_value = max_stamina
+	_stamina_bar.value = stamina
+	_fuel_bar.max_value = max_fuel
+	_fuel_bar.value = fuel
+	_warmth_bar.max_value = max_warmth
+	_warmth_bar.value = warmth
+
+
+func _update_compass(yaw_rad: float, spirit_sense_text: String) -> void:
+	var deg: float = fposmod(-rad_to_deg(yaw_rad), 360.0)
+	var dirs: Array = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var idx: int = int(round(deg / 45.0)) % 8
+	if spirit_sense_text.is_empty():
+		_compass_label.text = "Facing: %s (%d°)" % [dirs[idx], int(deg)]
+	else:
+		_compass_label.text = "Facing: %s   |   %s" % [dirs[idx], spirit_sense_text]
+
+
+func _refresh_hud_stats() -> void:
+	var sparks_n: int = _collected_spark_ids.size()
+	_stats_label.text = "Sparks: %d / %d  |  Shrines: %d / %d  |  Tablets: %d / %d" % [
+		sparks_n, GameData.TOTAL_SPARKS,
+		_shrines_lit, GameData.TOTAL_SHRINES,
+		_tablets_read, GameData.TOTAL_TABLETS,
+	]
+	if _shrines_lit >= GameData.TOTAL_SHRINES and sparks_n >= GameData.TOTAL_SPARKS:
+		_banner_label.text = "Dawn Restored! Valley 100% Awakened"
+	elif _shrines_lit >= GameData.TOTAL_SHRINES:
+		_banner_label.text = "All 6 Shrines Lit! Seek the remaining Sparks"
+
+
+func _show_lore(title: String, body_text: String) -> void:
+	_lore_title.text = title
+	_lore_body.text = body_text
+	_lore_panel.visible = true
+	_lore_timer = 5.5
+
+
+func _nearest_unlit_shrine_hint() -> String:
+	var best_dist: float = INF
+	var best_shrine: WorldEntities.EmberShrine = null
+	for s in _shrines:
+		if s.is_lit:
+			continue
+		var d: float = _player.global_position.distance_to(s.global_position)
+		if d < best_dist:
+			best_dist = d
+			best_shrine = s
+
+	if best_shrine == null:
+		return "All Shrines Lit"
+
+	var to_target := Vector2(
+		best_shrine.global_position.x - _player.global_position.x,
+		best_shrine.global_position.z - _player.global_position.z
+	)
+	var angle_deg: float = fposmod(rad_to_deg(atan2(to_target.x, -to_target.y)), 360.0)
+	var dirs: Array = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var dir_str: String = dirs[int(round(angle_deg / 45.0)) % 8]
+	return "Sense: %s (%dm %s)" % [best_shrine.title, int(best_dist), dir_str]
