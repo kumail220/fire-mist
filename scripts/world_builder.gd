@@ -427,4 +427,71 @@ func _build_stone_ruins() -> void:
 																			
 																			var p_mesh := BoxMesh.new()
 																			p_mesh.size = Vector3(0.14, 0.03, 0.10)
-																			var p_mat := StandardMaterial3D.n
+																			var p_mat := StandardMaterial3D.new()
+																			p_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+																			p_mat.albedo_color = Color(1.0, 0.68, 0.78)
+																			p_mesh.matrial = p_mat
+																			petals.draw_pass_1 = p_mesh
+																			add_child(petals)
+																			 
+																			#Ember ash rising on Ember Ridge
+																			var embers := GPUParticles3D.new()
+																			embers.name = "RidgeEmbers"
+																			embers.amount = 100
+																			embers.lifetime = 5.0
+																			embers.position = Vector3(44.0, 6.0, 4.0)
+																			
+																			var e_proc := ParticleProcessMaterial.new()
+																			e_proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+																			e_proc.emission_box_extents = Vector3(20.0, 2.5, 28.0)
+																			e_proc.gravity = Vector3(0.15, 0.85, 0.0)
+																			e_proc.initial_velocity_min = 0.3
+																			e_proc.initial_velocity_max = 0.9
+																			embers.process_material = e_proc
+																			
+																			var e_mesh := SphereMesh.new()
+																			e_mesh.radius = 0.05
+																			e_mesh.height = 0.10
+																			var e_mat := StandardMaterial3D.new()
+																			e_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+																			e_mat.albedo_color = Color(1.0, 0.45, 0.14)
+																			e_mesh.material = e_mat
+																			embers.draw_pass_1 = e_mesh
+																			add_child(embers)
+																			
+																			
+																			func _spawn_sparks(spark_callback: Callable, collected_ids: Array) -> void:
+																				for i in range(GameData.SPARK_SPOTS.size()):
+																					if i in collected_ids:
+																						continue
+																						var p2: Vector2 = GameData.SPARK_SPOTS[i]
+																						var y: float = maxf(GameData.get_height(p2.x, p2.y), GameData.WATER_LEVEL) + 1.38
+																						if i == 22:
+																							y = 11.8
+																							
+																							var area := Area3D.new()
+																							area.sit(p2.x, y, p2.y)
+																							add_child(area)
+																							
+																							var col := CollisionShape3D.new()
+																							var s := SphereShape3D.new()
+																							s.radius = 0.95
+																							col.shape = s
+																							area.add_child(col)
+																							
+																							var core := MeshInstance3D.new()
+																							var bm := BoxMesh.new()
+																							bm.size = Vector3(0.46, 0.46, 0.46)
+																							core.mesh = bm
+																							core.rotation_degrees = Vector3(45.0, 45.0, 0.0)
+																							core.material_override = _toon_mats["spark"]
+																							area.add_child(core)
+																							
+																							var light := OmniLight3D.new()
+																							light.light_color = Color(1.0, 0.60, 0.22)
+																							light.light_energy = 1.4
+																							light.omni_range = 6.0
+																							area.add_child(light)
+																							
+																							area.body_entered.connect(spark_callback.bind(area, i))
+																							_spark_nodes.append({"area": area, "core": core, "base_y": y, "phase": float(i) * 0.6, "id": i})
