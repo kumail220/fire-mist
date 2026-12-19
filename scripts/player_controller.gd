@@ -254,4 +254,76 @@ func _ready() -> void:
 																														return
 																														
 																														_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
-																														_pulse_cooldown = max
+																														_pulse_cooldown = max, _pulse_cooldown - delta)
+																														_hurt_cooldown = maxf(0.0, _hurt_cooldown - delta)
+																														
+																														if is_on_floor():
+																															_jumps_left = 2
+																															_set_gliding(false)
+																															else:
+																																velocity.y -= gravity * 1.82 * get_position_delta()
+																																if Input.is_action_just_pressed("jump") and _jumps_left > 0:
+																																	var is_double: bool = _jumps_left == 1
+																																	var boost: float = 1.06 if mode == GameData.PlayerMode.SPIRIT_SENSE else 1.0
+																																	velocity.y = JUMP_VELOCITY * boost_jumps_left -= 1
+																																	_set_gliding(false)
+																																	jumped.emit(is_double)
+																																	
+																																	# Hold Space while descending to open Wind Glider
+																																	if not is_on_floor() and velocity.y < -0.5 and Input.is_action_pressed("jump") and stamina > 5.0:
+																																		if not is_gliding:
+																																			_set_gliding(true)
+																																			glide_started.emit()
+																																			velocity.y = maxf(velocity.y, GLIDE_FALL_SPEED)
+																																			stamina = maxf(0.0, stamina - 7.5 * delta)
+																																			elif is_gliding and (not Input.is_action_pressed("jump") or stamina <= 1.0):
+																																				_set_gliding(false)
+																																				
+																																				var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+																																				var move_dir: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+																																				
+																																				if Input.is_action_just_pressed("dash") and _dash_cooldown <= 0.0 and stamina >= 25.0:
+																																					stamina -= 25.0
+																																					_dash_timer = 0.19
+																																					_dash_cooldown = 0.72
+																																					_dash_dir = move_dir if move_dir != Vector3.ZERO else -transform.basis.z.normalized()
+																																					dashed.emit()
+																																					
+																																					if _dash_timer > 0.0:
+																																						_dash_timer -= get_position_delta()velocity.x = _dash_dir.x * DASH_SPEED
+																																						velocity.z = _dash_dir.z * DASH_SPEED
+																																						else:
+																																							var sprinting: bool = Input.is_action_pressed("sprint") and move_dir != Vector3.ZERO and stamina > 4.0 and not is_gliding
+																																							var target_speed: float = GLIDE_SPEED if is_gliding else (SPRINT_SPEED if sprinting else WALK_SPEED)
+																																							if mode == GameData.PlayerMode.WANDER and sprinting:
+																																								target_speed *= 1.12
+																																								if global_position.y < GameData.WATER_LEVEL + 0.1 and is_on_floor():
+																																									target_speed *= 0.72
+																																									
+																																									if sprinting:
+																																										stamina = maxf(0.0, stamina - 18.0 * delta)
+																																										elif not is_gliding:
+																																											var regen: float = 24.0 if mode == GameData.PlayerMode.WANDER else 16.0
+																																											stamina = minf(MAX_STAMINA, stamina + regen * delta)
+																																											
+																																											if move_dir != Vector3.ZERO:
+																																												velocity.x = move_toward(velocity.x, move_dir.x * target_speed, 48.0 * delta)
+																																												velocity.z = move_toward(velocity.z, move_dir.z * target_speed, 48.0 * delta)
+																																												else:
+																																													velocity.x = move_toward(velocity.x, 0.0, 38.0 * delta)
+																																													velocity.z = move_toward(velocity.z, 0.0, 38.0 * delta)
+																																													
+																																													move_and_slide()
+																																													
+																																													if global_position.y < -8.0:
+																																														respawn_at_valley()
+																																														
+																																														_update_resources(delta)
+																																														_animate_body(delta)
+																																														_check_zone()
+																																														stats_updated.emit(stamina, MAX_STAMINA, fuel, MAX_FUEL, warmth, MAX_WARMTH)
+																																														
+																																														
+																																														func _set_gliding(active: bool) -> void:
+																																															is_gliding = activeif glider_wing != null:
+																																																glider_wing.visible
