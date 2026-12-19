@@ -136,4 +136,122 @@ func _ready() -> void:
 		glider_wing.mesh = wing_mesh
 		glider_wing.position = Vector3(0.0, 2.05, 0.10)
 		var wing_mat := _make_toon(Color(0.48, 0.84, 0.98), 0.75)
-		wing_mat.set_shader_parameter("emission_color", Vector3(0.32, 0.72,
+		wing_mat.set_shader_parameter("emission_color", Vector3(0.32, 0.72, 0.96))
+		wing_mat.set_shader_parameter("emission_energy", 1.2)
+		glider_wing.material_override = wing_mat
+		glider_wing.visible = false
+		visuals.add_child(glider_wing)
+		
+		# Camera rig
+		head_pivot = Node3D.new()
+		head_pivot.position = Vector3(0.0, 1.52, 0.0)
+		add_child(head_pivot)
+		
+		spring_arm = SpringArm3D.new()
+		spring_arm.spring_length = _third_person_dist
+		spring_arm.add_excluded_object(get_rid())
+		head_pivot.add_child(spring_arm)
+		
+		camera = Camera3D.new()
+		camera.current = true
+		camera.fov = 72.0
+		spring_arm.add_child(camera)
+		
+		# Handheld Spirit Lantern
+		lantern_mesh = MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.16, 0.24, 0.16)
+		lantern_mesh.mesh = bmlantern_mesh.position = Vector3(0.48, -0.24, -0.58)
+		lantern_mat = _make_toon(Color(1.0, 0.75, 0.35), 0.5)
+		lantern_mesh.material_override = lantern_mat
+		head_pivot.add_child(lantern_mesh)
+		
+		lantern_light = OmniLight3D.new()
+		lantern_light.position = Vector3(0.48, -0.20, -0.68)
+		lantern_light.shadow_enabled = true
+		head_pivot.add_child(lantern_light)
+		
+		
+		func _make_toon(tint: Color, rim: float) -> ShaderMaterial:
+			var m := ShaderMaterial.new()
+			m.shader = ToonShaderm.set_shader_parameter("use_vertex_color", false)
+			m.set_shader_parameter("tint_color", tint)
+			m.set_shader_parameter("rim_strength", rim)
+			m.set_shader_parameter("detail_strength", 0.03)
+			return m
+			
+			func set_controls_locked(locked: bool) -> void:
+				controls_locked = lockedif locked:
+					Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+					else:
+						Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+						
+						
+						func _unhandled_input(event: InputEvent) -> void:
+							if event.is_action_pressed("pause_menu"):
+								pause_requested.emit()
+								return
+								
+								if controls_locked:
+									return
+									
+									if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+										rotate_y(-event.relative.x * MOUSE_SENS)
+										head_pivot.rotate_x(-event.relative.y * MOUSE_SENS)
+										head_pivot.rotation.x = clampf(head_pivot.rotation.x, deg_to_rad(-76.0), deg_to_rad(72.0))
+										
+										if event is InputEventMouseButton and event.pressed:
+											if event.button_index == MOUSE_BUTTON_WHEEL_UP and not is_first_person:
+												_third_person_dist = clampf(_third_person_dist - 0.5, 2.4, 7.6)
+												spring_arm.spring_length = _third_person_dist
+												elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and not is_first_person:
+													_third_person_dist = clampf(_third_person_dist + 0.5, 2.4, 7.6)
+													spring_arm.spring_length = _third_person_dist
+													elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+														Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+														
+														if event.is_action_pressed("ui_cancel"):
+															if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+																Input.mouse_mode = Input.MOUSE_MODE_VISIBLEelse:
+																	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+																	
+																	if event.is_action_pressed("switch_view"):
+																		is_first_person = not is_first_person
+																		_apply_view_mode()
+																		state_changed.emit(mode, is_first_person)
+																		
+																		if event.is_action_pressed("switch_mode"):
+																			set_mode((mode + 1) % 3)
+																			elif event.is_action_pressed("mode_1"):
+																				set_mode(GameData.PlayerMode.WANDER)
+																				elif event.is_action_pressed("mode_2"):
+																					set_mode(GameData.PlayerMode.LANTERN)
+																					elif event.is_action_pressed("mode_3"):
+																						set_mode(GameData.PlayerMode.SPIRIT_SENSE)
+																						
+																						if event.is_action_pressed("interact"):
+																							interact_requested.emit()
+																							
+																							if event.is_action_pressed("pulse") and _pulse_cooldown <= 0.0:
+																								if mode == GameData.PlayerMode.LANTERN and fuel >= 14.0:
+																									fuel -= 14.0
+																									_pulse_cooldown = 1.15
+																									pulse_requested.emit()
+																									
+																									
+																									func set_mode(new_mode: int) -> void:
+																										if new_mode == GameData.PlayerMode.LANTERN and fuel <= 2.0:
+																											new_mode = GameData.PlayerMode.WANDER
+																											if mode == new_mode:
+																												return
+																												mode = new_mode
+																												_apply_mode_visuals()
+																												state_changed.emit(mode, is_first_person)
+																												
+																												
+																												func _physics_process(delta: float) -> void:
+																													if controls_locked:
+																														return
+																														
+																														_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
+																														_pulse_cooldown = max
