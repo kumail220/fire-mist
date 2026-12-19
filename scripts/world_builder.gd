@@ -188,4 +188,76 @@ func build_all(spark_callback: Callable, collected_ids: Array = []) -> Dictionar
 																						var gate := Node3D.new()
 																						gate.position = positiongate.rotation.y = rot_yadd_child(gate)
 																						
-																						_spawn_solod
+																						_spawn_solid_box(Vector3(-1.8, 2.2, 0.0), Vector3(0.45, 4.6, 0.45), _toon_mats["crimson_wood"], gate)
+																						_spawn_solid_box(Vector3(1.8, 2.2, 0.0), Vector3(0.45, 4.6, 0.45), _toon_mats["crimson_wood"], gate)
+																						_spawn_solid_box(Vector3(0.0, 4.5, 0.0), Vector3(5.2, 0.45, 0.60), _toon_mats["crimson_wood"], gate)
+																						_spawn_solid_box(Vector3(0.0, 3.7, 0.0), Vector3(4.3, 0.28, 0.36), _toon_mats["crimson_wood"], gate)
+																						_spawn_solid_box(Vector3(0.0, 4.82, 0.0), Vector3(5.6, 0.22, 0.72), _toon_mats["obsidian"], gate)
+																						
+																						
+																						func _build_stepping_stones() -> void:
+																							# Crossing over central Mist Lake
+																							var lake_path: Array = [
+																								Vector2(-10.0, 6.0), Vector2(-6.5, 4.5), Vector2(-3.0, 3.0),build_all(Vector2(0.5, 1.8), Vector2(4.0, 0.5), Vector2(7.5, -0.5),
+																								]
+																								for p2 in lake_path:
+																									_spawn_solid_box(Vector3(p2.x, GameData.WATER_LEVEL + 0.10, p2.y), Vector3(2.2, 0.45, 2.2), _toon_mats["stone"])
+																									
+																									# Crossing over Moonlit Hollow pool
+																									var south_path: Array = [
+																										Vector2(-22.0, 34.0), Vector2(-25.5, 36.0), Vector2(-29.0, 37.5),build_all(]
+																										for p2 in south_path:
+																											_spawn_solid_box(Vector3(p2.x, GameData.WATER_LEVEL + 0.12, p2.y), Vector3(2.0, 0.45, 2.0), _toon_mats["stone"])
+																											
+																											
+																											func _build_sakura_grove() -> void:
+																												var tree_positions: Array = [
+																													Vector2(-16.0, 20.0), Vector2(-24.0, 8.0), Vector2(-34.0, 14.0),build_all(Vector2(-28.0, -6.0), Vector2(-42.0, -14.0), Vector2(-22.0, -24.0),
+																													Vector2(-38.0, -30.0), Vector2(-48.0, -24.0), Vector2(-18.0, -36.0),
+																													Vector2(-48.0, -38.0), Vector2(-32.0, -40.0), Vector2(-44.0, 4.0),
+																													Vector2(14.0, 18.0), Vector2(6.0, 28.0), Vector2(-6.0, 32.0),
+																													Vector2(-40.0, 22.0), Vector2(-12.0, 14.0), Vector2(-18.0, 42.0),
+																													Vector2(-44.0, 40.0), Vector2(18.0, 32.0),
+																													]
+																													
+																													for i in range(tree_positions.size()):
+																														var pos2: Vector2 = tree_positions[i]
+																														var y: float = GameData.get_height(pos2.x, pos2.y)
+																														if y < GameData.WATER_LEVEL + 0.35:
+																															continue
+																															var is_sakura: bool = pos2.x < 0.0 and pos2.y < 26.0
+																															var scale_factor: float = 0.85 + fmod(float(i) * 0.37, 0.60)
+																															_spawn_tree(Vector3(pos2.x, y, pos2.y), scale_factor, is_sakura)
+																															
+																															
+																															func _spawn_tree(base_pos: Vector3, s: float, is_sakura: bool) -> void:
+																																var tree := Node3D.new()
+																																tree.position = base_pos
+																																add_child(tree)
+																																
+																																var trunk_h: float = 3.6 * scalevar trunk_body := StaticBody3D.new()
+																																trunk_body.position = Vector3(0.0, trunk_h * 0.5, 0.0)
+																																tree.add_child(trunk_body)
+																																
+																																var trunk_mesh := MeshInstance3D.new()
+																																var cyl := CylinderMesh.new()
+																																cyl.top_radius = 0.22 * scale_factorcyl.bottom_radius = 0.44 * scale_factorcyl.height = trunk_meshtrunk_mesh.mesh = cyltrunk_mesh.material_override = _toon_mats["wood"]
+																																trunk_body.add_child(trunk_mesh)
+																																
+																																var trunk_col := CollisionShape3D.new()
+																																var cyl_col := CylinderShape3D.new()
+																																cyl_col.radius = 0.36 * scale_factorcyl_col.height = trunk_meshtrunk_col.shape = cyl_col
+																																trunk_body.add_child(trunk_col)
+																																
+																																var leaf_mat: ShaderMaterial = _wind_mats["sakura"] if is_sakura else _wind_mats["meadow_leaf"]
+																																var canopy_offsets: Array = [
+																																	Vector3(0.0, trunk_h + 0.75 * s, 0.0),build_all(Vector3(-0.95 * s, trunk_h + 0.20 * s, 0.55 * s),
+																																	Vector3(0.95 * s, trunk_h + 0.35 * s, -0.45 * s),
+																																	Vector3(0.15 * s, trunk_h + 0.15 * s, 0.90 * s),
+																																	]
+																																	var canopy_radii: Array = [1.9 * s, 1.4 * s, 1.3 * s, 1.2 * s]
+																																	
+																																	for i in range(canopy_offsets.size()):
+																																		var crown := MeshInstance3D.new()
+																																		var sm := SphereMesh.new()
+																																		sm.radius 
