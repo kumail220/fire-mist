@@ -326,4 +326,84 @@ func _ready() -> void:
 																																														
 																																														func _set_gliding(active: bool) -> void:
 																																															is_gliding = activeif glider_wing != null:
-																																																glider_wing.visible
+																																																glider_wing.visible = active
+																																																
+																																																
+																																																func _update_resources(delta: float) -> void:
+																																																	if mode == GameData.PlayerMode.LANTERN:
+																																																		fuel = maxf(0.0, fuel - 2.3 * delta)
+																																																		warmth = minf(MAX_WARMTH, warmth + 6.5 * delta)
+																																																		if fuel <= 0.1:
+																																																			set_mode(GameData.PlayerMode.WANDER)
+																																																			else:
+																																																				fuel = minf(MAX_FUEL, fuel + 2.4 * delta)
+																																																				warmth = minf(MAX_WARMTH, warmth + 1.4 * delta)
+																																																				
+																																																				
+																																																				func _animate_body(delta: float) -> void:
+																																																					var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+																																																					var target_fov: float = 72.0 + clampf((horiz_speed - WALK_SPEED) * 1.6, 0.0, 12.0)
+																																																					camera.fov = lerpf(camera.fov, target_fov, 8.0 * delta)
+																																																					
+																																																					if horiz_speed > 0.5 and is_on_floor():
+																																																						_walk_bob_time += delta * horiz_speed * 1.2
+																																																						lantern_mesh.position.y = -0.24 + sin(_walk_bob_time) * 0.025
+																																																						scarf_node.rotation.x = lerpf(scarf_node.rotation.x, 0.35, 8.0 * delta)
+																																																						else:
+																																																							lantern_mesh.position.y = lerpf(lantern_mesh.position.y, -0.24, 6.0 * delta)
+																																																							scarf_node.rotation.x = lerpf(scarf_node.rotation.x, 0.05, 6.0 * delta)
+																																																							
+																																																							
+																																																							func _apply_view_mode() -> void:
+																																																								visuals.visible = not is_first_person
+																																																								spring_arm.spring_length = 0.0 if is_first_person else _third_person_dist
+																																																								
+																																																								
+																																																								func _apply_mode_visuals() -> void:
+																																																									match mode:
+																																																										GameData.PlayerMode.WANDER:
+																																																											lantern_mat.set_shader_parameter("tint_color", Color(0.42, 0.78, 1.0))
+																																																											lantern_mat.set_shader_parameter("emission_color", Vector3(0.32, 0.68, 1.0))
+																																																											lantern_mat.set_shader_parameter("emission_energy", 1.5)
+																																																											lantern_light.light_color = Color(0.55, 0.82, 1.0)
+																																																											lantern_light.light_energy = 1.15
+																																																											lantern_light.omni_range = 8.5
+																																																											GameData.PlayerMode.LANTERN:
+																																																												lantern_mat.set_shader_parameter("tint_color", Color(1.0, 0.58, 0.18))
+																																																												lantern_mat.set_shader_parameter("emission_color", Vector3(1.0, 0.45, 0.12))
+																																																												lantern_mat.set_shader_parameter("emission_energy", 3.8)
+																																																												lantern_light.light_color = Color(1.0, 0.60, 0.22)
+																																																												lantern_light.light_energy = 4.2
+																																																												lantern_light.omni_range = 19.0
+																																																												GameData.PlayerMode.SPIRIT_SENSE:
+																																																													lantern_mat.set_shader_parameter("tint_color", Color(0.74, 0.48, 1.0))
+																																																													lantern_mat.set_shader_parameter("emission_color", Vector3(0.70, 0.42, 1.0))
+																																																													lantern_mat.set_shader_parameter("emission_energy", 2.5)
+																																																													lantern_light.light_color = Color(0.75, 0.55, 1.0)
+																																																													lantern_light.light_energy = 2.1
+																																																													lantern_light.omni_range = 13.5
+																																																													
+																																																													
+																																																													func _check_zone() -> void:
+																																																														var z_id: String = GameData.get_zone_id(global_position)
+																																																														if z_id != current_zone:
+																																																															current_zone = z_id
+																																																															zone_changed.emit(current_zone)
+																																																															
+																																																															
+																																																															func add_fuel(amount: float) -> void:
+																																																																fuel = minf(MAX_FUEL, fuel + amount)
+																																																																warmth = minf(MAX_WARMTH, warmth + amount * 0.65)
+																																																																
+																																																																
+																																																																func take_mist_damage(amount: float) -> bool:
+																																																																	if _hurt_cooldown > 0.0:
+																																																																		return false
+																																																																		_hurt_cooldown = 1.0
+																																																																		warmth = maxf(0.0, warmth - amount)
+																																																																		if warmth <= 0.0:
+																																																																			respawn_at_valley()
+																																																																			return true
+																																																																			
+																																																																			
+																																																																			func respawn_at
