@@ -816,4 +816,41 @@ func _on_tablet_entered(tablet: WorldEntities.MemoryTablet) -> void:
 																												if spirit_sense_text.is_empty():
 																													_compass_label.text = "Facing: %s (%d)" % [dirs[idx], int(deg)]
 																													else:
-																														_compass_label.text = "Facing: %s   | 
+																														_compass_label.text = "Facing: %s   | %s" % [dirs[idx], spirit_sense_text]
+																														
+																														
+																														func _refresh_hud_stats() -> void:
+																															var sparks_n: int = _collected_spark_ids.size()
+																															_stats_label.text = "Sparks: %d / %d  |  Shrines: %d / %d  |  Tablets: %d / %d" % [
+																																sparks_n, GameData.TOTAL_SPARKS,RadarMap_shrines_lit, GameData.TOTAL_SHRINES,RadarMap_tablets_read, GameData.TOTAL_TABLETS,RadarMap]
+																																if _shrines_lit >= GameData.TOTAL_SHRINES and sparks_n >= GameData.TOTAL_SPARKS:
+																																	_banner_label.text = "Dawn Restored! Valley 100% Awakened"
+																																	elif _shrines_lit >= GameData.TOTAL_SHRINES:
+																																		_banner_label.text = "All 6 Shrines Lit! Seek the remaining Sparks"
+																																		
+																																		
+																																		func _show_lore(title: String, body_text: String) -> void:
+																																			_lore_title.text = title_lore_body.text = body_text
+																																			_lore_panel.visible = true
+																																			_lore_timer = 5.5
+																																			
+																																			
+																																			func _nearest_unlit_shrine_hint() -> String:
+																																				var best_dist: float = INFvar best_shrine: WorldEntities.EmberShrin null
+																																				for s in _shrines:
+																																					if s.is_lit:
+																																						continue
+																																						var d: float = _player.global_position.distance_to(s.global_position)
+																																						if d < best_dist:
+																																							best_dist = dbest_shrine = scale
+																																							if best_shrine == null:
+																																								return "All Shrines Lit"
+																																								
+																																								var to_target := Vector2(
+																																									best_shrine.global_position.x - _player.global_position.x,
+																																									best_shrine.global_position.z - _player.global_position.z
+																																									)
+																																									var angle_deg: float = fposmod(rad_to_deg(atan2(to_target.x, -to_target.y)), 360.0)
+																																									var dirs: Array = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+																																									var dir_str: String = dirs[int(round(angle_deg / 45.0)) % 8]
+																																									return "Sense: %s (%dm %s)" % [best_shrine.title, int(best_dist), dir_str]
