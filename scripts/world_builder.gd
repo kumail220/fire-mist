@@ -260,4 +260,108 @@ func build_all(spark_callback: Callable, collected_ids: Array = []) -> Dictionar
 																																	for i in range(canopy_offsets.size()):
 																																		var crown := MeshInstance3D.new()
 																																		var sm := SphereMesh.new()
-																																		sm.radius 
+																																		sm.radius = canopy_radii[i]
+																																		sm.height = c
+sm.radiaegments = 14
+sm.rings = 8
+crown.mesh = sm
+crown.position = canopy_offsets[i]
+crown.material_override = leaf_mat
+tree.add_child(crown)
+
+
+func _build_stone_ruins() -> void:
+	var arches: Array = [
+		{"pos": Vector2(-4.0, -24.0), "rot": 0.15},
+		{"pos": Vector2(4.0, -32.0), "rot": -0.35},
+		{"pos": Vector2(14.0, -38.0), "rot": 0.60},
+		{"pos": Vector2(-10.0, -40.0), "rot": -0.25},
+		]
+		for a in arches:
+			var p2: Vector2 = a["pos"]
+			var y: float = GameData.get_height(p2.x, p2.y)
+			_spawn_ruin_arch(Vector3(p2.x, y, p2.y), a["rot"])
+			
+			var pillars: Array = [
+				Vector2(-10.0, -30.0), Vector2(0.0, -50.0), Vector2(12.0, -26.0),
+				Vector2(18.0, -42.0), Vector2(-12.0, -18.0), Vector2(22.0, -48.0),
+				]
+				for i in range(pillars.size()):
+					var p2: Vector2 = pillars[i]
+					var y: float = GameData.get_height(p2.x, p2.y)
+					var h: float = 3.2 + fmod(float(i) * 1.1, 2.5)
+					_spawn_solid_box(Vector3(p2.x, y + h * 0.5 - 0.2, p2.y), Vector3(1.4, h, 1.4), _toon_mats["stone"])
+					
+					
+					func _spawn_ruin_arch(pos: Vector3, rot_y: float) -> void:
+						var arch := Node3D.new()
+						arch.position = pos
+						arch.rotation.y = rot_y
+						add_child(arch)
+						
+						_spawn_solid_box(Vector3(-2.1, 2.0, 0.0), Vector3(1.1, 4.4, 1.1), _toon_mats["stone"], arch)
+						_spawn_solid_box(Vector3(2.1, 2.0, 0.0), Vector3(1.1, 4.4, 1.1), _toon_mats["stone"], arch)
+						_spawn_solid_box(Vector3(0.0, 4.4, 0.0), Vector3(5.8, 1.0, 1.3), _toon_mats["stone"], arch)
+						
+						
+						func _build_ember_formations() -> void:
+							var spires: Array = [
+								Vector2(30.0, -4.0), Vector2(36.0, 14.0), Vector2(52.0, -4.0),
+								Vector2(48.0, 22.0), Vector2(38.0, -16.0), Vector2(56.0, 8.0),
+								]
+								for i in range(spires.size()):
+									var p2: Vector2 = spires[i]
+									var y: float = GameData.get_height(p2.x, p2.y)
+									var h: float = 4.6 + float(i % 3) * 1.8
+									var spire := _spawn_solid_box(Vector3(p2.x, y + h * 0.45, p2.y), Vector3(1.7, h, 1.7), _toon_mats["obsidian"])
+									spire.rotation = Vector3(0.08, float(i) * 0.5, -0.06)
+									
+									
+									func _build_sky_platforms() -> void:
+										# Floating stepping islands leading toward eastern overlooks
+										var platforms: Array = [
+											{"pos": Vector3(24.0, 6.2, -14.0), "size": Vector3(3.6, 0.7, 3.6)},
+											{"pos": Vector3(29.5, 7.6, -18.0), "size": Vector3(3.6, 0.7, 3.6)},
+											{"pos": Vector3(34.0, 9.0, -22.0), "size": Vector3(4.2, 0.8, 4.2)},
+											{"pos": Vector3(42.0, 10.5, -32.0), "size": Vector3(4.5, 0.8, 4.5)},
+											]
+											for p in platforms:
+												_spawn_solid_box(p["pos"], p["size"], _toon_mats["obsidian"])
+												
+												
+												func _build_lantern_posts() -> void:
+													var posts: Array = [
+														Vector2(-10.0, 10.0), Vector2(-22.0, -8.0), Vector2(-4.0, -16.0),
+														Vector2(20.0, 2.0), Vector2(34.0, 6.0), Vector2(-18.0, 28.0),
+														Vector2(10.0, -34.0),
+														]
+														for p2 in posts:
+															var y: float = GameData.get_height(p2.x, p2.y)
+															if y < GameData.WATER_LEVEL + 0.2:
+																continue
+																var base := Vector3(p2.x, y, p2.y)
+																_spawn_solid_box(base + Vector3(0.0, 1.25, 0.0), Vector3(0.32, 2.5, 0.32), _toon_mats["wood"])
+																var bulb := MeshInstance3D.new()
+																var bm := BoxMesh.new()
+																bm.size = Vector3(0.44, 0.48, 0.44)
+																bulb.mesh = bm
+																bulb.position = base + Vector3(0.0, 2.65, 0.0)
+																bulb.material_override = _toon_mats["lantern_glow"]
+																add_child(bulb)
+																
+																var light := OmniLight3D.new()
+																light.position = base + Vector3(0.0, 2.7, 0.0)
+																light.light_color = Color(1.0, 0.65, 0.28)
+																light.light_energy = 1.65
+																light.omni_range = 9.5
+																add_child(light)
+																
+																
+																func _spawn_solid_box(
+																	pos: Vector3,
+																	size: Vector3,
+																	mat: Material,
+																	parent: Node3D = self
+																	) -> StaticBody3D:
+																		var body := StaticBody3D.new()
+																		
