@@ -364,4 +364,67 @@ func _build_stone_ruins() -> void:
 																	parent: Node3D = self
 																	) -> StaticBody3D:
 																		var body := StaticBody3D.new()
+																		body.position = pos
+																		parent.add_child(body)
 																		
+																		var m := MeshInstance3D.new()
+																		var bm := BoxMesh.new()
+																		bm.size = size
+																		m.mesh = bm
+																		m.material_override = mat
+																		body.add_child(m)
+																		
+																		var c := CollisionShape3D.new()
+																		var bs := BoxShape3D.new()
+																		bs.size = size
+																		c.shape = bs
+																		body.add_child(c)
+																		return body
+																		
+																		
+																		func _build_particles() -> void:
+																			# Ambient golden fireflies across the valley
+																			var fireflies := GPUParticles3D.new()
+																			fireflies.name = "ValleyFireflies"
+																			fireflies.amount = 180
+																			fireflies.lifetime = 6.5
+																			fireflies.position = Vector3(0.0, 5.5, 0.0)
+																			
+																			var ff_proc := ParticleProcessMaterial.new()
+																			ff_proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+																			ff_proc.emission_box_extents = Vector3(68.0, 4.5, 68.0)
+																			ff_proc.gravity = Vector3(0.0, 0.14, 0.0)
+																			ff_proc.initial_velocity_min = 0.2
+																			ff_proc.initial_velocity_max = 0.75
+																			ff_proc.scale_min = 0.7
+																			ff_proc.scale_max = 1.4
+																			fireflies.process_material = ff_proc
+																			
+																			var ff_mesh := SphereMesh.new()
+																			ff_mesh.radius = 0.06
+																			ff_mesh.height = 0.12
+																			var ff_mat := StandardMaterial3D.new()
+																			ff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+																			ff_mat.albedo_color = Color(1.0, 0.85, 0.42)
+																			ff_mesh.material = ff_mat
+																			fireflies.draw_pass_1 = ff_mesh
+																			add_child(fireflies)
+																			
+																			# Sakura petals drifting in the western grove
+																			var petals := GPUParticles3D.new()
+																			petals.name = "SakuraPetals"
+																			petals.amount = 140
+																			petals.lifetime = 7.2
+																			petals.position = Vector3(-34.0, 9.5, -18.0)
+																			
+																			var p_proc := ParticleProcessMaterial.new()
+																			p_proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+																			p_proc.emission_box_extents = Vector3(24.0, 2.2, 24.0)
+																			p_proc.gravity = Vector3(0.45, -0.75, 0.25)
+																			p_proc.initial_velocity_min = 0.5
+																			p_proc.initial_velocity_max = 1.2
+																			petals.process_material = p_proc
+																			
+																			var p_mesh := BoxMesh.new()
+																			p_mesh.size = Vector3(0.14, 0.03, 0.10)
+																			var p_mat := StandardMaterial3D.n
