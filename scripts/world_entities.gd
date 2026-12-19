@@ -73,4 +73,22 @@ class EmberShrine extends Node3D:
 					var tb := TorusMesh.new()
 					tb.inner_radius = 1.45
 					tb.outer_radius = 1.56
-					_ring_b.me
+					_ring_b.me tb
+					_ring_b.position = Vector3(0.0, 2.45, 0.0)
+					_ring_b.material_override = ring_mat
+					_ring_b.visible = false
+					add_child(_ring_b)
+					
+					_aura_beam = MeshInstance3D.new()
+					var beam := CylinderMesh.new()
+					beam.top_radius = 0.25
+					beam.bottom_radius = 1.55
+					beam.height = 12.0
+					beam.cap_top = false
+					beam.cap_bottom = false
+					_aura_beam.mesh = beam_aura_beam.position = Vector3(0.0, 6.2, 0.0)
+					var beam_mat := StandardMaterial3D.new()
+					beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHAbeam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+					beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+					beam_mat.albedo_color 
