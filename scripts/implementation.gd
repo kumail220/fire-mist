@@ -630,4 +630,30 @@ ather": {
 																																																														if _stamina_regen_timer > 0.0:
 																																																															_stamina_regen_timer = maxf(0.0, _stamina_regen_timer - delta)
 																																																															return
-																																																															var current_
+																																																															var current_ float = player_stats.get("stamina", 0.0)
+																																																															var max_st: float = player_stats.get("max_stamina", BASE_STAMINA)
+																																																															if current_st < max_st:
+																																																																var regen_rate: float = 18.0 + float(player_stats.get("endurance", 10)) * 0.6
+																																																																if current_state == EntityState.BLOCKING:
+																																																																	regen_rate *= 0.35
+																																																																	restore_stamina(regen_rate * delta)
+																																																																	
+																																																																	
+																																																																	func calculate_mitigated_damage(raw_damage: float, damage_type: DamageType, armor: float, magic_resist: float) -> float:
+																																																																		if damage_type == DamageType.TRUE_DAMAGE:
+																																																																			return maxf(MIN_DAMAGE_THRESHOLD, raw_damage)
+																																																																			
+																																																																			var reduction: float = 0.0
+																																																																			if damage_type == DamageType.PHYSICAL:
+																																																																				reduction = armor / (armor + 100.0)
+																																																																				else:
+																																																																					reduction = magic_resist / (magic_resist + 80.0)
+																																																																					
+																																																																					var final_damage: float = raw_damage * (1.0 - clampf(reduction, 0.0, 0.85))
+																																																																					return maxf(MIN_DAMAGE_THRESHOLD, final_damage)
+																																																																					
+																																																																					
+																																																																					func calculate_attack_damage(base_damage: float, scaling_stat: String = "strength", can_crit: bool = true) -> Dictionary:
+																																																																						var stat_val: float = float(player_stats.get(scaling_stat, 10))
+																																																																						var scaled: float = base_damage + (stat_val * 1.15)
+																																																																						var var
