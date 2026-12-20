@@ -411,4 +411,119 @@ class EmberShrine extends Node3D:
 																											player_entered.emit(self)
 																											
 																											func _on_body_exited(body: Node3D) -> void:
-																												if body is P
+																												if body is PlayerController:
+																													player_exited.emit(self)
+																													
+																													
+																													class MistWisp extends Node3D:
+																														signal touched_player(wisp: MistWisp)
+																														
+																														var _point_a: Vector2var _point_b: Vector2
+																														var _progress: float = 0.0
+																														var _dir: float = 1.0
+																														var _speed: float = 0.20
+																														var _stun_timer: float = 0.0
+																														var _target_player: Node3D = null
+																														
+																														var _core: MeshInstance3Dvar _ring: MeshInstance3D
+																														var _light: OmniLight3D
+																														
+																														func setup(a: Vector2, b: Vector2, phase: float = 0.0, player_ref: Node3D = null) -> void:
+																															_point_a = a_point_b = b_progress = fmod(phase, 1.0)
+																															_target_player = player_ref
+																															_build_visuals()
+																															_update_patrol_pos(0.0)
+																															
+																															func _build_visuals() -> void:
+																																_core = MeshInstance3D.new()
+																																var sm := SphereMesh.new()
+																																sm.radius = 0.46
+																																sm.height = 0.92
+																																_core.mesh = sm
+																																var mat := ShaderMaterial.new()
+																																mat.shader = ToonShadermat.set_shader_parameter("use_vertex_color", false)
+																																mat.set_shader_parameter("tint_color", Color(0.56, 0.34, 0.96))
+																																mat.set_shader_parameter("emission_color", Vector3(0.54, 0.26, 0.98))
+																																mat.set_shader_parameter("emission_energy", 3.2)
+																																mat.set_shader_parameter("pulse_speed", 4.0)
+																																mat.set_shader_parameter("pulse_amount", 0.4)
+																																_core.material_override = matadd_child(_core)
+																																
+																																_ring = MeshInstance3D.new()
+																																var tm := TorusMesh.new()
+																																tm.inner_radius = 0.64
+																																tm.outer_radius = 0.80
+																																_ring.mesh = tm_ring.material_override = matadd_child(_ring)
+																																
+																																_light = OmniLight3D.new()
+																																_light.light_color = Color(0.62, 0.36, 1.0)
+																																_light.light_energy = 2.4
+																																_light.omni_range = 8.0
+																																add_child(_light)
+																																
+																																var area := Area3D.new()
+																																add_child(area)
+																																var col := CollisionShape3D.new()
+																																var sc := SphereShape3D.new()
+																																sc.radius = 1.05
+																																col.shape = scarea.add_child(col)
+																																area.body_entered.connect(_on_body_entered)
+																																
+																																func _process(delta: float) -> void:
+																																	if _stun_timer > 0.0:
+																																		_stun_timer -= deltavisible = int(Time.get_ticks_msec() / 120) % 2 == 0
+																																		if _stun_timer <= 0.0:
+																																			visible = true
+																																			return
+																																			
+																																			if _target_player != null and is_instance_valid(_target_player):
+																																				var dist: float = global_position.distance_to(_target_player.global_position)
+																																				if dist <= 11.5:
+																																					var chase_speed: float = 3.6
+																																					if _target_player.mode == GameData.PlayerMode.LANTERN:
+																																						chase_speed = 1.8
+																																						var to_p: Vector2 = Vector2(
+																																							_target_player.global_position.x - global_position.x,
+																																							_target_player.global_position.z - global_position.z).normalized()
+																																							var next_xz: Vector2 = Vector2(global_position.x, global_position.z) + to_p * chase_speed * get_process_delta_time()var ground_y: float = maxf(GameData.get_height(next_xz.x, next_xz.y), GameData.WATER_LEVEL)
+																																							var bob: float = sin(Time.get_ticks_msec() * 0.004 + next_xz.x) * 0.30
+																																							position = Vector3(next_xz.x, ground_y + 1.45 + bob, next_xz.y)
+																																							_ring.rotate_y(3.5 * delta)
+																																							_ring.rotate_x(1.8 * delta)
+																																							return
+																																							
+																																							_progress += _dir * _speed * get_process_delta_time()if _progress >= 1.0:
+																																								_progress = 1.0
+																																								_dir = -1.0
+																																								elif _progress <= 0.0:
+																																									_progress = 0.0
+																																									_dir = 1.0
+																																									
+																																									_update_patrol_pos(delta)
+																																									
+																																									func _update_patrol_pos(delta: float) -> void:
+																																										var p2: Vector2 = _point_a.lerp(_point_b, _progress)
+																																										var ground_y: float = maxf(GameData.get_height(p2.x, p2.y), GameData.WATER_LEVEL)
+																																										var bob: float = sin(Time.get_ticks_msec() * 0.004 + p2.x) * 0.32
+																																										position = Vector3(p2.x, ground_y + 1.45 + bob, p2.y)
+																																										if _ring != null:
+																																											_ring.rotate_y(2.4 * delta)
+																																											_ring.rotate_x(1.3 * delta)
+																																											
+																																											func stun(duration: float = 6.0) -> void:
+																																												_stun_timer = duration
+																																												func _on_body_entered(body: Node3D) -> void:
+																																													if _stun_timer > 0.0:
+																																														return
+																																														if body is PlayerController:
+																																															touched_player.emit(self)
+																																															
+																																															
+																																															class MemoryTablet extends Node3D:
+																																																signal player_entered(tablet: MemoryTablet)
+																																																signal player_exited(tablet: MemoryTablet)
+																																																
+																																																var tablet_id: int = 0
+																																																var title: String = ""
+																																																var body_text: String = ""
+																																																var disc
