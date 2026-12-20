@@ -503,4 +503,76 @@ ather": {
 																																EntityState.CROUCHING: return "crouching"
 																																EntityWnew_minute != current_minute:
 																																	current_hour = new_hour
-																																	current_minute 
+																																	current_minute = new_minute
+																																	time_of_day_updated.emit(current_hour, current_minute)
+																																	
+																																	
+																																	func get_formatted_time() -> String:
+																																		return "%02d:%02d" % [current_hour, current_minute]
+																																		
+																																		
+																																		func is_nighttime() -> bool:
+																																			return current_hour >= 20 or current_hour < 6
+																																			
+																																			
+																																			func is_dawn() -> bool:
+																																				return current_hour >= 5 and current_hour < 7
+																																				
+																																				
+																																				func is_dusk() -> bool:
+																																					return current_hour >= 18 and current_hour < 20
+																																					
+																																					
+																																					func set_weather(new_weather: WeatherState, target_intensity: float = 0.5) -> void:
+																																						current_weather = new_weather
+																																						weather_intensity = clampf(target_intensity, 0.0, 1.0)
+																																						var weather_name: String = get_weather_name(new_weather)
+																																						weather_history.append({
+																																							"day": current_day,
+																																							"time": get_formatted_time(),
+																																							"weather": weather_name,
+																																							"intensity": weather_intensity
+																																							})
+																																							if weather_history.size() > 50:
+																																								weather_history.pop_front()
+																																								weather_changed.emit(weather_name, weather_intensity)
+																																								
+																																								
+																																								func get_weather_name(weather: WeatherState) -> String:
+																																									match weaer:
+																																										WeatherState.CLEAR: return "clear"
+																																										WeatherState.CLOUDY: return "cloudy"
+																																										WeatherState.OVERCAST: return "overcast"
+																																										WeatherState.DRIZZLE: return "drizzle"
+																																										WeatherState.RAIN: return "rain"
+																																										WeatherState.STORM: return "storm"
+																																										WeatherState.FOG: return "fog"
+																																										WeatherState.SNOW: return "snow"
+																																										WeatherState.BLIZZARD: return "blizzard"
+																																										_: return "clear"
+																																										
+																																										
+																																										func _update_weather_transition(delta: float) -> void:
+																																											if current_weather == WeatherState.STORM and weather_intensity < 0.9:
+																																												weather_intensity = minf(1.0, weather_intensity + delta * 0.05)
+																																												elif current_weather == WeatherState.CLEAR and weather_intensity > 0.0:
+																																													weather_intensity = maxf(0.0, weather_intensity - delta * 0.08)
+																																													
+																																													
+																																													func roll_random_weather() -> void:
+																																														var roll: float = _rng.randf()
+																																														if roll < 0.35:
+																																															set_weather(WeatherState.CLEAR, 0.0)
+																																															elif roll < 0.55:
+																																																set_weather(WeatherState.CLOUDY, 0.3)
+																																																elif roll < 0.72:
+																																																	set_weather(WeatherState.FOG, _rng.randf_range(0.3, 0.7))
+																																																	elif roll < 0.88:
+																																																		set_weather(WeatherState.RAIN, _rng.randf_range(0.4, 0.85))
+																																																		elif roll < 0.96:
+																																																			set_weather(WeatherState.STORM, _rng.randf_range(0.75, 1.0))
+																																																			else:
+																																																				set_weather(WeatherState.SNOW, _rng.randf_range(0.3, 0.75))
+																																																				
+																																																				
+																																																				func apply_damage_to_player(amount: float, damage_type: DamageT
