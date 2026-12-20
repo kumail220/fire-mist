@@ -412,4 +412,51 @@ ather": {
 													"base_damage": 38.0,
 													"damage_type": DamageType.ICE
 													},
-													"iron_gua
+													"iron_guard": {
+														"name": "Iron Guard",
+														"stamina_cost": 16.0,
+														"mana_cost": 0.0,
+														"cooldown": 4.0,
+														"base_damage": 0.0,
+														"damage_type": DamageType.PHYSICAL
+														}
+														}
+														
+														
+														func _initialize_loot_tables() -> void:
+															loot_tables = {
+																"bandit_common": [
+																	{"item_id": "herb_green", "min": 1, "max": 3, "chance": 0.65},
+																	{"item_id": "potion_health_small", "min": 1, "max": 1, "chance": 0.25},
+																	{"item_id": "sword_iron", "min": 1, "max": 1, "chance": 0.12},
+																	{"item_id": "iron_ore", "min": 1, "max": 2, "chance": 0.35}
+																	],
+																	"ruins_chest": [
+																		{"item_id": "potion_health_small", "min": 1, "max": 3, "chance": 0.8},
+																		{"item_id": "potion_stamina_small", "min": 1, "max": 2, "chance": 0.7},
+																		{"item_id": "ember_shard", "min": 1, "max": 3, "chance": 0.45},
+																		{"item_id": "sword_steel", "min": 1, "max": 1, "chance": 0.22},
+																		{"item_id": "ring_ember", "min": 1, "max": 1, "chance": 0.08}
+																		],
+																		"boss_ash_warden": [
+																			{"item_id": "mist_vial", "min": 2, "max": 4, "chance": 1.0},
+																			{"item_id": "blade_ember", "min": 1, "max": 1, "chance": 0.35},
+																			{"item_id": "ember_shard", "min": 3, "max": 6, "chance": 0.9}
+																			]
+																			}
+																			
+																			
+																			func _initialize_recipes() -> void:
+																				recipe_database = {
+																					"craft_health_potion": {
+																						"result": "potion_health_small",
+																						"amount": 1,
+																						"ingredients": {
+																							"herb_green": 2
+																							}
+																							},
+																							"craft_steel_sword": {
+																								"result": "sword_steel",
+																								"amount": 1,
+																								"ingredients": {
+																									"it
