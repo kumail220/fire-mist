@@ -258,9 +258,19 @@ func _physics_process(delta: float) -> void:
 	_pulse_cooldown = maxf(0.0, _pulse_cooldown - delta)
 	_hurt_cooldown = maxf(0.0, _hurt_cooldown - delta)
 
+	var water_surface_y: float = GameData.WATER_LEVEL - 0.30
+	var in_water: bool = global_position.y < water_surface_y + 0.08
+
 	if is_on_floor():
 		_jumps_left = 2
 		_set_gliding(false)
+	elif in_water:
+		_jumps_left = 2
+		_set_gliding(false)
+		if velocity.y < 1.5:
+			var bob_y: float = water_surface_y + sin(Time.get_ticks_msec() * 0.004) * 0.04
+			var depth: float = bob_y - global_position.y
+			velocity.y = lerpf(velocity.y, depth * 8.0, 10.0 * delta)
 	else:
 		velocity.y -= gravity * 1.82 * delta
 
@@ -273,7 +283,7 @@ func _physics_process(delta: float) -> void:
 		jumped.emit(is_double)
 
 	# Hold Space while descending to open Wind Glider
-	if not is_on_floor() and velocity.y < -0.5 and Input.is_action_pressed("jump") and stamina > 5.0:
+	if not is_on_floor() and not in_water and velocity.y < -0.5 and Input.is_action_pressed("jump") and stamina > 5.0:
 		if not is_gliding:
 			_set_gliding(true)
 			glide_started.emit()
@@ -301,7 +311,7 @@ func _physics_process(delta: float) -> void:
 		var target_speed: float = GLIDE_SPEED if is_gliding else (SPRINT_SPEED if sprinting else WALK_SPEED)
 		if mode == GameData.PlayerMode.WANDER and sprinting:
 			target_speed *= 1.12
-		if global_position.y < GameData.WATER_LEVEL + 0.1 and is_on_floor():
+		if global_position.y < GameData.WATER_LEVEL + 0.1 and (is_on_floor() or in_water):
 			target_speed *= 0.72
 
 		if sprinting:

@@ -1,4 +1,6 @@
 [gd_scene format=3 uid="uid://c42kewev7ro7s"]
 
+[ext_resource type="Script" uid="uid://ceh6t06nnm2yt" path="res://scripts/game_manager.gd" id="1_gm"]
+
 [node name="world" type="Node3D" unique_id=244582234]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07661154, -0.24685875, 0)
+script = ExtResource("1_gm")
