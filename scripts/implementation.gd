@@ -143,4 +143,160 @@ enum EntityState {
 							var _stamina_regen_timer: float = 0.0
 							var _autosave_timer: float = 0.0
 							var _frame_counter: int = 0
+							var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 							
+							
+							func _ready() -> void:
+								_rng.randomize()
+								_initialize_player_stats()
+								_initialize_equipment_slots()
+								_initialize_audio_volumes()
+								_initialize_factions()
+								_initialize_item_database()
+								_initialize_skill_database()
+								_initialize_loot_tables()
+								_initialize_recipes()
+								_initialize_default_quests()
+								
+								
+								func _process(delta: float) -> void:
+									if is_paused:
+										return
+										
+										var scaled_delta: float = delta * time_scale
+										_frame_counter += 1
+										
+										_update_world_clock(scaled_delta)
+										_update_staminaeneration(scaled_delta)
+
+_update_status_effects(scaled_delta)
+_update_input_buffer(scaled_delta)
+_update_weather_transition(scaled_delta)
+_update_autosave_timer(scaled_delta)
+
+
+func _initialize_player_stats() -> void:
+	player_stats = {
+		"level": 1,active_buffs"xp": 0,
+		"xp_to_next": 100,
+		"health": BASE_HEALTH,
+		"max_health": BASE_HEALTH,
+		"stamina": BASE_STAMINA,
+		"max_stamina": BASE_STAMINA,
+		"mana": BASE_MANA,
+		"max_mana": BASE_MANA,
+		"strength": 10,
+		"dexterity": 10,
+		"intelligence": 10,
+		"vitality": 10,
+		"endurance": 10,
+		"luck": 5,
+		"armor": 5.0,
+		"magic_resist": 2.0,
+		"crit_chance": 0.08,
+		"crit_multiplier": CRIT_BASE_MULTIPLIER,
+		"move_speed": 5.2,
+		"sprint_speed": 8.4,
+		"crouch_speed": 2.6,
+		"jump_force": 6.8,
+		"carry_weight": 0.0,
+		"max_carry_weight": 75.0,
+		"gold": 50
+		}
+		
+		
+		func _initialize_equipment_slots() -> void:
+			equipment_slots = {
+				"head": "",active_buffs"chest": "",
+				"legs": "",
+				"feet": "",
+				"hands": "",
+				"main_hand": "",
+				"off_hand": "",
+				"neck": "",
+				"ring_left": "",
+				"ring_right": ""
+				}
+				
+				
+				func _initialize_audio_volumes() -> void:
+					audio_volumes = {
+						AudioChannel.MASTER: 1.0,active_buffsAudioChannel.MUSIC: 0.75,active_buffsAudioChannel.SFX: 0.85,active_buffsAudioChannel.AMBIENCE: 0.65,active_buffsAudioChannel.VOICE: 0.9,active_buffsAudioChannel.UI: 0.7
+						}
+						
+						
+						func _initialize_factions() -> void:
+							faction_reputation = {
+								Faction.NEUTRAL: 0,active_buffsFaction.PLAYER: 100,active_buffsFaction.ALLIED: 50,active_buffsFaction.BANDIT: -60,active_buffsFaction.WILDLIFE: -10,active_buffsFaction.UNDEAD: -100,active_buffsFaction.GUARD: 25,active_buffsFaction.MERCHANT: 15
+								}
+								
+								
+								func _initialize_item_database() -> void:
+									item_database = {
+										"herb_green": {
+											"name": "Green Herb",active_buffs"type": "consumable",
+											"rarity": ItemRarity.COMMON,
+											"weight": 0.2,
+											"value": 8,
+											"heal": 20.0,
+											"stackable": true,
+											"max_stack": 50
+											},
+											"potion_health_small": {
+												"name": "Small Health Potion",
+												"type": "consumable",
+												"rarity": ItemRarity.COMMON,
+												"weight": 0.4,
+												"value": 25,
+												"heal": 45.0,
+												"stackable": true,
+												"max_stack": 20
+												},
+												"potion_stamina_small": {
+													"name": "Small Stamina Tonic",
+													"type": "consumable",
+													"rarity": ItemRarity.COMMON,
+													"weight": 0.4,
+													"value": 20,
+													"stamina": 50.0,
+													"stackable": true,
+													"max_stack": 20
+													},
+													"sword_iron": {
+														"name": "Iron Shortsword",
+														"type": "weapon",
+														"slot": "main_hand",
+														"rarity": ItemRarity.COMMON,
+														"weight": 3.2,
+														"value": 90,
+														"damage": 14.0,
+														"damage_type": DamageType.PHYSICAL,
+														"stackable": false,
+														"max_stack": 1
+														},
+														"sword_steel": {
+															"name": "Steel Longsword",
+															"type": "weapon",
+															"slot": "main_hand",
+															"rarity": ItemRarity.UNCOMMON,
+															"weight": 4.1,
+															"value": 220,
+															"damage": 24.0,
+															"damage_type": DamageType.PHYSICAL,
+															"stackable": false,
+															"max_stack": 1
+															},
+															"blade_ember": {
+																"name": "Emberforged Blade",
+																"type": "weapon",
+																"slot": "main_hand",
+																"rarity": ItemRarity.RARE,
+																"weight": 4.4,
+																"value": 540,
+																"damage": 38.0,
+																"damage_type": DamageType.FIRE,
+																"stackable": false,
+																"max_stack": 1
+																},
+																"shield_wood": {
+																	"name": "Oak Buckl
