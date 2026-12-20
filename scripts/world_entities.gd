@@ -91,4 +91,117 @@ class EmberShrine extends Node3D:
 					beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 					beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHAbeam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 					beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-					beam_mat.albedo_color 
+					beam_mat.albedo_color = Color(1.0, 0.56, 0.20, 0.22)
+					_aura_beam.material_override = beam_mat
+					_aura_beam.visible = false
+					add_child(_aura_beam)
+					
+					_light = OmniLight3D.new()
+					_light.position = Vector3(0.0, 2.7, 0.0)
+					_light.light_color = Color(0.36, 0.60, 0.92)
+					_light.light_energy = 1.2
+					_light.omni_range = 10.5
+					add_child(_light)
+					
+					_embers = GPUParticles3D.new()
+					_embers.amount = 42
+					_embers.lifetime = 2.8
+					_embers.emitting = false
+					_embers.position = Vector3(0.0, 2.2, 0.0)
+					
+					var proc := ParticleProcessMaterial.new()
+					proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHEREproc.emission_sphere_radius = 0.9
+					proc.gravity = Vector3(0.0, 1.5, 0.0)
+					proc.initial_velocity_min = 0.35
+					proc.initial_velocity_max = 1.0
+					_embers.process_material = proc
+					var em_mesh := SphereMesh.new()
+					em_mesh.radius = 0.07
+					em_mesh.height = 0.14
+					var em_mat := StandardMaterial3D.new()
+					em_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					em_mat.albedo_color = Color(1.0, 0.62, 0.22)
+					em_mesh.material = em_mat_embers.draw_pass_1 = em_mesh
+					add_child(_embers)
+					
+					var area := Area3D.new()
+					area.position = Vector3(0.0, 1.6, 0.0)
+					add_child(area)
+					var col := CollisionShape3D.new()
+					var s := SphereShape3D.new()
+					s.radius = 3.8
+					col.shape = sarea.add_child(col)
+					
+					area.body_entered.connect(_on_body_entered)
+					area.body_exited.connect(_on_body_exited)
+					
+					func _add_solid_part(pos: Vector3, size: Vector3, mat: Material) -> void:
+						var body := StaticBody3D.new()
+						body.position = posadd_child(body)
+						
+						var m := MeshInstance3D.new()
+						var bm := BoxMesh.new()
+						bm.size = sizem.mesh = bmm.material_override = matbody.add_child(m)
+						
+						var c := CollisionShape3D.new()
+						var bs := BoxShape3D.new()
+						bs.size = sizec.shape = bsbody.add_child(c)
+						
+						func _process(delta: float) -> void:
+							if _crystal == null:
+								return
+								var rot_speed: float = 2.0 if is_lit else 0.75
+								_crystal.rotate_y(rot_speed * delta)
+								var t: float = Time.get_ticks_msec() * 0.0025
+								_crystal.position.y = _base_crystal_y + sin(t + float(shrine_id)) * 0.20
+								
+								if is_lit:
+									_ring_a.rotate_y(1.8 * delta)
+									_ring_a.rotate_x(0.8 * delta)
+									_ring_b.rotate_y(-1.4 * delta)
+									_ring_b.rotate_z(0.9 * delta)
+									
+									func ignite(instant: bool = false) -> bool:
+										if is_lit:
+											return false
+											is_lit = true
+											_crystal_mat.set_shader_parameter("tint_color", Color(1.0, 0.62, 0.22))
+											_crystal_mat.set_shader_parameter("emission_color", Vector3(1.0, 0.48, 0.14))
+											_crystal_mat.set_shader_parameter("emission_energy", 4.2)
+											_light.light_color = Color(1.0, 0.56, 0.20)
+											_light.light_energy = 5.5
+											_light.omni_range = 22.0
+											_ring_a.visible = true
+											_ring_b.visible = true
+											_aura_beam.visible = true
+											_embers.emitting = true
+											return not instant
+											func _on_body_entered(body: Node3D) -> void:
+												if body is PlayerController:
+													player_entered.emit(self)
+													
+													func _on_body_exited(body: Node3D) -> void:
+														if body is PlayerController:
+															player_exited.emit(self)
+															
+															
+															class MistWisp extends Node3D:
+																signal touched_player(wisp: MistWisp)
+																
+																var _point_a: Vector2var _point_b: Vector2
+																var _progress: float = 0.0
+																var _dir: float = 1.0
+																var _speed: float = 0.20
+																var _stun_timer: float = 0.0
+																var _target_player: Node3D = null
+																
+																var _core: MeshInstance3Dvar _ring: MeshInstance3D
+																var _light: OmniLight3D
+																
+																func setup(a: Vector2, b: Vector2, phase: float = 0.0, player_ref: Node3D = null) -> void:
+																	_point_a = a_point_b = b_progress = fmod(phase, 1.0)
+																	_target_player = player_ref
+																	_build_visuals()
+																	_update_patrol_pos(0.0)
+																	
+																	func _build_visu
