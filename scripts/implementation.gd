@@ -608,4 +608,26 @@ ather": {
 																																																									func consume_stamina(amount: float) -> bool:
 																																																										var current_st: float = player_stats.get("stamina", 0.0)
 																																																										if current_st < amount:
-																																																											return f
+																																																											return false
+																																																											player_stats["stamina"] = maxf(0.0, current_st - amount)
+																																																											_stamina_regen_timer = STAMINA_REGEN_DELAY
+																																																											stamina_changed.emit(player_stats["stamina"], player_stats.get("max_stamina", BASE_STAMINA))
+																																																											return true
+																																																											
+																																																											
+																																																											func restore_stamina(amount: float) -> float:
+																																																												var current_st: float = player_stats.get("stamina", 0.0)
+																																																												var max_st: float = player_stats.get("max_stamina", BASE_STAMINA)
+																																																												var actual_restore: float = minf(amount, max_st - current_st)
+																																																												player_stats["stamina"] = current_st + actual_restore
+																																																												stamina_changed.emit(player_stats["stamina"], max_st)
+																																																												return actual_restore
+																																																												
+																																																												
+																																																												func _update_stamina_regeneration(delta: float) -> void:
+																																																													if current_state == EntityState.DEAD or current_state == EntityState.SPRINTING:
+																																																														return
+																																																														if _stamina_regen_timer > 0.0:
+																																																															_stamina_regen_timer = maxf(0.0, _stamina_regen_timer - delta)
+																																																															return
+																																																															var current_
