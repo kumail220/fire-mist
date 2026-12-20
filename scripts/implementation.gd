@@ -365,4 +365,51 @@ ather": {
 						"rarity": ItemRarity.EPIC,
 						"weight": 0.5,
 						"value": 190,
-						"stackable"
+						"stackable": true,
+						"max_stack": 25
+						}
+						}
+						
+						
+						func _initialize_skill_database() -> void:
+							skill_database = {
+								"slash_basic": {
+									"name": "Quick Slash",
+									"stamina_cost": 12.0,
+									"mana_cost": 0.0,
+									"cooldown": 0.6,
+									"base_damage": 16.0,
+									"damage_type": DamageType.PHYSICAL
+									},
+									"heavy_cleave": {
+										"name": "Heavy Cleave",
+										"stamina_cost": 28.0,
+										"mana_cost": 0.0,
+										"cooldown": 1.8,
+										"base_damage": 34.0,
+										"damage_type": DamageType.PHYSICAL
+										},
+										"fire_arc": {
+											"name": "Fire Arc",
+											"stamina_cost": 15.0,
+											"mana_cost": 18.0,
+											"cooldown": 3.5,
+											"base_damage": 42.0,
+											"damage_type": DamageType.FIRE
+											},
+											"mist_dash": {
+												"name": "Mist Dash",
+												"stamina_cost": 22.0,
+												"mana_cost": 10.0,
+												"cooldown": 2.4,
+												"base_damage": 0.0,age_type": DamageType.TRUE_DAMAGE
+												},
+												"frost_nova": {
+													"name": "Frost Nova",
+													"stamina_cost": 10.0,
+													"mana_cost": 25.0,
+													"cooldown": 5.0,
+													"base_damage": 38.0,
+													"damage_type": DamageType.ICE
+													},
+													"iron_gua
