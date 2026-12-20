@@ -575,4 +575,37 @@ ather": {
 																																																				set_weather(WeatherState.SNOW, _rng.randf_range(0.3, 0.75))
 																																																				
 																																																				
-																																																				func apply_damage_to_player(amount: float, damage_type: DamageT
+																																																				func apply_damage_to_player(amount: float, damage_type: DamageType = DamageType.PHYSICAL, source: String = "unknown") -> float:
+																																																					if current_state == EntityState.DEAD:
+																																																						return 0.0
+																																																						
+																																																						var mitigated: float = calculate_mitigated_damage(amount, damage_type, player_stats.get("armor", 0.0), player_stats.get("magic_resist", 0.0))
+																																																						var current_hp: float = player_stats.get("health", 0.0)
+																																																						var new_hp: float = maxf(0.0, current_hp - mitigated)
+																																																						player_stats["health"] = new_hp
+																																																						health_changed.emit(new_hp, player_stats.get("max_health", BASE_HEALTH))
+																																																						combat_hit_registered.emit(source, "player", mitigated)
+																																																						
+																																																						if new_hp <= 0.0:
+																																																							set_entity_state(EntityState.DEAD)
+																																																							push_notification("Defeated", "You were defeated by %s." % source)
+																																																							
+																																																							return mitigated
+																																																							
+																																																							
+																																																							func heal_player(amount: float) -> float:
+																																																								if current_state == EntityState.DEAD or amount <= 0.0:
+																																																									return 0.0
+																																																									
+																																																									var current_hp: float = player_stats.get("health", 0.0)
+																																																									var max_hp: float = player_stats.get("max_health", BASE_HEALTH)
+																																																									var actual_heal: float = minf(amount, max_hp - current_hp)
+																																																									player_stats["health"] = current_hp + actual_heal
+																																																									health_changed.emit(player_stats["health"], max_hp)
+																																																									return actual_heal
+																																																									
+																																																									
+																																																									func consume_stamina(amount: float) -> bool:
+																																																										var current_st: float = player_stats.get("stamina", 0.0)
+																																																										if current_st < amount:
+																																																											return f
