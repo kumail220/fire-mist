@@ -329,6 +329,11 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	var min_ground_y: float = GameData.get_height(global_position.x, global_position.z)
+	if global_position.y < min_ground_y - 0.8:
+		global_position.y = min_ground_y + 0.1
+		velocity.y = maxf(velocity.y, 0.0)
+
 	if global_position.y < -8.0:
 		respawn_at_valley()
 

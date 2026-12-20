@@ -459,4 +459,48 @@ ather": {
 																								"result": "sword_steel",
 																								"amount": 1,
 																								"ingredients": {
-																									"it
+																									"iron_ore": 6,
+																									"wood_plank": 2
+																									}
+																									},
+																									"craft_ember_blade": {
+																										"result": "blade_ember",
+																										"amount": 1,
+																										"ingredients": {
+																											"sword_steel": 1,
+																											"ember_shard": 4,
+																											"mist_vial": 1
+																											}
+																											}
+																											}
+																											
+																											
+																											func _initialize_default_quests() -> void:
+																												register_quest("q_first_watch", "First Watch", "Inspect the outer ridge before nightfall.", 150, 40)
+																												register_quest("q_ember_cache", "The Ember Cache", "Recover three ember shards from the valley ruins.", 320, 120)
+																												register_quest("q_mist_crossing", "Across the Mist", "Find a safe path through the lower ravine.", 500, 200)
+																												
+																												
+																												func set_entity_state(new_state: EntityState) -> void:
+																													if current_state == new_state:
+																														return
+																														var old_name: String = get_state_name(current_state)
+																														var new_name: String = get_state_name(new_state)
+																														previous_state = current_state
+																														current_state = new_state
+																														state_changed.emit(old_name, new_name)
+																														record_telemetry("state_change", {"from": old_name, "to": new_name})
+																														
+																														
+																														func get_state_name(state: EntityState) -> String:
+																															match state:
+																																EntityState.IDLE: return "idle"
+																																EntityState.WALKING: return "walking"
+																																EntityState.RUNNING: return "running"
+																																EntityState.SPRINTING: return "sprinting"
+																																EntityState.JUMPING: return "jumping"
+																																EntityState.FALLING: return "falling"
+																																EntityState.CROUCHING: return "crouching"
+																																EntityWnew_minute != current_minute:
+																																	current_hour = new_hour
+																																	current_minute 

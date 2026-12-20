@@ -160,6 +160,11 @@ func _process(delta: float) -> void:
 		if _nearby_shrine != null and _nearby_shrine.is_lit:
 			_player.add_fuel(12.0 * delta)
 
+		for hearth in get_tree().get_nodes_in_group("healing_hearths"):
+			if hearth is Node3D and hearth.global_position.distance_to(_player.global_position) <= 4.5:
+				_player.add_fuel(10.0 * delta)
+				break
+
 		var sense_text: String = ""
 		if _player.mode == GameData.PlayerMode.SPIRIT_SENSE:
 			sense_text = _nearest_unlit_shrine_hint()

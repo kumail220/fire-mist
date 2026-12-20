@@ -5,6 +5,11 @@ const ToonShader = preload("res://shaders/anime_toon.gdshader")
 const WaterShader = preload("res://shaders/mist_water.gdshader")
 const WindShader = preload("res://shaders/foliage_wind.gdshader")
 
+const StartCampScene = preload("res://scenes/start_camp.tscn")
+const LakeDockScene = preload("res://scenes/lake_dock.tscn")
+const WatchtowerScene = preload("res://scenes/watchtower.tscn")
+const RuinTempleScene = preload("res://scenes/ruin_temple.tscn")
+
 var _toon_mats: Dictionary = {}
 var _wind_mats: Dictionary = {}
 var _spark_nodes: Array[Dictionary] = []
@@ -23,6 +28,7 @@ func build_all(spark_callback: Callable, collected_ids: Array = []) -> Dictionar
 	_build_ember_formations()
 	_build_sky_platforms()
 	_build_lantern_posts()
+	_build_custom_scenes()
 	_build_particles()
 	_spawn_sparks(spark_callback, collected_ids)
 	return {
@@ -109,12 +115,12 @@ func _build_terrain_mesh() -> void:
 			var c11: Color = GameData.get_biome_color(p11.x, p11.z, p11.y, n11.y)
 
 			_push_vert(st, p00, n00, c00)
-			_push_vert(st, p11, n11, c11)
 			_push_vert(st, p10, n10, c10)
+			_push_vert(st, p11, n11, c11)
 
 			_push_vert(st, p00, n00, c00)
-			_push_vert(st, p01, n01, c01)
 			_push_vert(st, p11, n11, c11)
+			_push_vert(st, p01, n01, c01)
 
 	var mesh := st.commit()
 	var terrain_inst := MeshInstance3D.new()
@@ -383,6 +389,27 @@ func _build_lantern_posts() -> void:
 		light.light_energy = 1.65
 		light.omni_range = 9.5
 		add_child(light)
+
+
+func _build_custom_scenes() -> void:
+	var camp: Node3D = StartCampScene.instantiate()
+	camp.position = Vector3(-4.0, GameData.get_height(-4.0, 9.5), 9.5)
+	camp.rotation.y = 0.25
+	add_child(camp)
+
+	var dock: Node3D = LakeDockScene.instantiate()
+	dock.position = Vector3(-14.5, GameData.WATER_LEVEL, 0.5)
+	add_child(dock)
+
+	var tower: Node3D = WatchtowerScene.instantiate()
+	tower.position = Vector3(18.0, GameData.get_height(18.0, 12.0), 12.0)
+	tower.rotation.y = -0.35
+	add_child(tower)
+
+	var temple: Node3D = RuinTempleScene.instantiate()
+	temple.position = Vector3(8.0, GameData.get_height(8.0, -20.0), -20.0)
+	temple.rotation.y = 0.18
+	add_child(temple)
 
 
 func _spawn_solid_box(
