@@ -299,4 +299,70 @@ func _initialize_player_stats() -> void:
 																"max_stack": 1
 																},
 																"shield_wood": {
-																	"name": "Oak Buckl
+																	"name": "Oak Buckler",
+																	"type": "armor",
+																	"slot": "off_hand",
+																	"rarity": ItemRarity.COMMON,
+																	"weight": 2.5,
+																	"value": 55,
+																	"armor": 6.0,
+																	"stackable": false,
+																	"max_stack": 1
+																	},
+																	"chest_le
+ather": {
+	"name": "Leather Jerkin",
+	"type": "armor",
+	"slot": "chest",
+	"rarity": ItemRarity.COMMON,
+	"weight": 4.0,
+	"value": 110,
+	"armor": 10.0,
+	"stackable": false,
+	"max_stack": 1
+	},
+	"ring_ember": {
+		"name": "Ring of Cinders",
+		"type": "accessory",
+		"slot": "ring_left",
+		"rarity": ItemRarity.RARE,
+		"weight": 0.1,
+		"value": 310,
+		"magic_resist": 8.0,
+		"stackable": false,
+		"max_stack": 1
+		},
+		"iron_ore": {
+			"name": "Iron Ore",
+			"type": "material",
+			"rarity": ItemRarity.COMMON,
+			"weight": 1.5,
+			"value": 12,
+			"stackable": true,
+			"max_stack": 99
+			},
+			"wood_plank": {
+				"name": "Seasoned Plank",
+				"type": "material",
+				"rarity": ItemRarity.COMMON,
+				"weight": 1.0,
+				"value": 6,
+				"stackable": true,
+				"max_stack": 99
+				},
+				"ember_shard": {
+					"name": "Ember Shard",
+					"type": "material",
+					"rarity": ItemRarity.RARE,
+					"weight": 0.3,
+					"value": 85,
+					"stackable": true,
+					"max_stack": 50
+					},
+					"mist_vial": {
+						"name": "Vial of Fire Mist",
+						"type": "material",
+						"rarity": ItemRarity.EPIC,
+						"weight": 0.5,
+						"value": 190,
+						"stackable"
