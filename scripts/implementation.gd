@@ -860,4 +860,23 @@ ather": {
 																																																																																																																							})
 																																																																																																																							
 																																																																																																																							
-																																																																																																																							func apply_debuff(debuff_id: String, duration: float, e
+																																																																																																																							func apply_debuff(debuff_id: String, duration: float, e: float = 0.0) -> void:
+																																																																																																																								for debuff in active_debuffs:
+																																																																																																																									if debuff.get("id", "") == debuff_id:
+																																																																																																																										debuff["remaining"] = maxf(float(debuff["remaining"]), duration)
+																																																																																																																										return
+																																																																																																																										active_debuffs.append({
+																																																																																																																											"id": debuff_id,
+																																																																																																																											"remaining": duration,
+																																																																																																																											"tick_damage": tick_damage
+																																																																																																																											})
+																																																																																																																											
+																																																																																																																											
+																																																																																																																											func _update_status_effects(delta: float) -> void:
+																																																																																																																												for i in range(active_buffs.size() - 1, -1, -1):
+																																																																																																																													active_buffs[i]["remaining"] = float(active_buffs[i]["remaining"]) - delta
+																																																																																																																													if float(active_buffs[i]["remaining"]) <= 0.0:
+																																																																																																																														active_buffs.remove_at(i)
+																																																																																																																														
+																																																																																																																														for i in range(active_debuffs.size() - 1, -1, -1):
+																																																																																																																															var debu
