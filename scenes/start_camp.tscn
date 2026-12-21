@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://b2boj21oaw04w"]
 
 [sub_resource type="StandardMaterial3D" id="mat_stone"]
 albedo_color = Color(0.36, 0.37, 0.43, 1)
@@ -8,15 +8,26 @@ roughness = 0.9
 albedo_color = Color(0.34, 0.21, 0.14, 1)
 roughness = 0.88
 
-[sub_resource type="StandardMaterial3D" id="mat_cloth"]
-albedo_color = Color(0.76, 0.30, 0.26, 1)
-roughness = 0.85
-
 [sub_resource type="StandardMaterial3D" id="mat_ember"]
 albedo_color = Color(1, 0.52, 0.16, 1)
 emission_enabled = true
 emission = Color(1, 0.42, 0.1, 1)
 emission_energy_multiplier = 3.2
+
+[sub_resource type="ParticleProcessMaterial" id="proc_sparks"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+gravity = Vector3(0, 1.5, 0)
+
+[sub_resource type="SphereMesh" id="mesh_spark"]
+radius = 0.05
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="mat_cloth"]
+albedo_color = Color(0.76, 0.3, 0.26, 1)
+roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="mat_lantern"]
 albedo_color = Color(1, 0.84, 0.48, 1)
@@ -24,23 +35,12 @@ emission_enabled = true
 emission = Color(1, 0.65, 0.22, 1)
 emission_energy_multiplier = 2.6
 
-[sub_resource type="ParticleProcessMaterial" id="proc_sparks"]
-emission_shape = 1
-emission_sphere_radius = 0.35
-gravity = Vector3(0, 1.5, 0)
-initial_velocity_min = 0.3
-initial_velocity_max = 0.9
-
-[sub_resource type="SphereMesh" id="mesh_spark"]
-radius = 0.05
-height = 0.1
-
 [sub_resource type="SphereShape3D" id="shape_hearth"]
 radius = 4.2
 
-[node name="StartCamp" type="Node3D"]
+[node name="StartCamp" type="Node3D" unique_id=874444420]
 
-[node name="HearthRing" type="CSGCylinder3D" parent="."]
+[node name="HearthRing" type="CSGCylinder3D" parent="." unique_id=640076082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
 use_collision = true
 radius = 1.05
@@ -48,91 +48,91 @@ height = 0.36
 sides = 12
 material = SubResource("mat_stone")
 
-[node name="HearthInnerCut" type="CSGCylinder3D" parent="HearthRing"]
+[node name="HearthInnerCut" type="CSGCylinder3D" parent="HearthRing" unique_id=480295557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 operation = 2
 radius = 0.72
 height = 0.34
 sides = 12
 
-[node name="LogA" type="CSGBox3D" parent="."]
+[node name="LogA" type="CSGBox3D" parent="." unique_id=1774430502]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 0, 0.24, 0)
 size = Vector3(1.1, 0.16, 0.18)
 material = SubResource("mat_wood")
 
-[node name="LogB" type="CSGBox3D" parent="."]
+[node name="LogB" type="CSGBox3D" parent="." unique_id=1006974061]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0.28, 0)
 size = Vector3(1.1, 0.16, 0.18)
 material = SubResource("mat_wood")
 
-[node name="EmberCore" type="CSGSphere3D" parent="."]
+[node name="EmberCore" type="CSGSphere3D" parent="." unique_id=102937822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 radius = 0.28
 material = SubResource("mat_ember")
 
-[node name="CampfireLight" type="OmniLight3D" parent="."]
+[node name="CampfireLight" type="OmniLight3D" parent="." unique_id=1323012803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 light_color = Color(1, 0.62, 0.26, 1)
 light_energy = 3.6
 shadow_enabled = true
 omni_range = 13.0
 
-[node name="CampfireSparks" type="GPUParticles3D" parent="."]
+[node name="CampfireSparks" type="GPUParticles3D" parent="." unique_id=698643174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 amount = 24
 lifetime = 2.2
 process_material = SubResource("proc_sparks")
 draw_pass_1 = SubResource("mesh_spark")
 
-[node name="Bench" type="CSGBox3D" parent="."]
+[node name="Bench" type="CSGBox3D" parent="." unique_id=1733727559]
 transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 1.9, 0.28, 1.1)
 use_collision = true
 size = Vector3(0.7, 0.42, 1.9)
 material = SubResource("mat_wood")
 
-[node name="TentRoot" type="Node3D" parent="."]
+[node name="TentRoot" type="Node3D" parent="." unique_id=2137584188]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -2.5, 0, -1.6)
 
-[node name="TentPoleFront" type="CSGCylinder3D" parent="TentRoot"]
+[node name="TentPoleFront" type="CSGCylinder3D" parent="TentRoot" unique_id=244320827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 1.3)
 use_collision = true
 radius = 0.08
 height = 2.1
 material = SubResource("mat_wood")
 
-[node name="TentPoleBack" type="CSGCylinder3D" parent="TentRoot"]
+[node name="TentPoleBack" type="CSGCylinder3D" parent="TentRoot" unique_id=1820697744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -1.3)
 use_collision = true
 radius = 0.08
 height = 2.1
 material = SubResource("mat_wood")
 
-[node name="TentLeftSlope" type="CSGBox3D" parent="TentRoot"]
+[node name="TentLeftSlope" type="CSGBox3D" parent="TentRoot" unique_id=2119574226]
 transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, -0.78, 1.15, 0)
 use_collision = true
 size = Vector3(2.2, 0.09, 2.8)
 material = SubResource("mat_cloth")
 
-[node name="TentRightSlope" type="CSGBox3D" parent="TentRoot"]
+[node name="TentRightSlope" type="CSGBox3D" parent="TentRoot" unique_id=652723442]
 transform = Transform3D(0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 0, 0, 1, 0.78, 1.15, 0)
 use_collision = true
 size = Vector3(2.2, 0.09, 2.8)
 material = SubResource("mat_cloth")
 
-[node name="LanternPost" type="CSGBox3D" parent="."]
+[node name="LanternPost" type="CSGBox3D" parent="." unique_id=1782903230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.25, -1.6)
 use_collision = true
 size = Vector3(0.22, 2.5, 0.22)
 material = SubResource("mat_wood")
 
-[node name="LanternLamp" type="CSGBox3D" parent="LanternPost"]
+[node name="LanternLamp" type="CSGBox3D" parent="LanternPost" unique_id=145404396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 size = Vector3(0.38, 0.42, 0.38)
 material = SubResource("mat_lantern")
 
-[node name="HearthZone" type="Area3D" parent="." groups=["healing_hearths"]]
+[node name="HearthZone" type="Area3D" parent="." unique_id=646981082 groups=["healing_hearths"]]
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HearthZone"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HearthZone" unique_id=43586887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("shape_hearth")

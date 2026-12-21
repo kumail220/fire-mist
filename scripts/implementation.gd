@@ -879,4 +879,106 @@ ather": {
 																																																																																																																														active_buffs.remove_at(i)
 																																																																																																																														
 																																																																																																																														for i in range(active_debuffs.size() - 1, -1, -1):
-																																																																																																																															var debu
+																																																																																																																															var debuff: Dictionary = active_debuffs[i]
+																																																																																																																															debuff["remaining"] = float(debuff["remaining"]) - delta
+																																																																																																																															var dmg: float = float(debuff.get("tick_damage", 0.0))
+																																																																																																																															if dmg > 0.0:
+																																																																																																																																apply_damage_to_player(dmg * delta, DamageType.POISON, debuff.get("id", "debuff"))
+																																																																																																																																if float(debuff["remaining"]) <= 0.0:
+																																																																																																																																	active_debuffs.remove_at(i)
+																																																																																																																																	
+																																																																																																																																	
+																																																																																																																																	func register_quest(quest_id: String, title: String, description: String, xp_reward: int, gold_reward: int) -> void:
+																																																																																																																																		quests[quest_id] = {
+																																																																																																																																			"title": title,
+																																																																																																																																			"description": description,
+																																																																																																																																			"status": QuestStatus.NOT_STARTED,
+																																																																																																																																			"stage": 0,
+																																																																																																																																			"xp_reward": xp_reward,
+																																																																																																																																			"gold_reward": gold_reward
+																																																																																																																																			}
+																																																																																																																																			
+																																																																																																																																			
+																																																																																																																																			func start_quest(quest_id: String) -> bool:
+																																																																																																																																				if not quests.has(quest_id):
+																																																																																																																																					return false
+																																																																																																																																					if quests[quest_id]["status"] != QuestStatus.NOT_STARTED:
+																																																																																																																																						return false
+																																																																																																																																						quests[quest_id]["status"] = QuestStatus.ACTIVE
+																																																																																																																																						quests[quest_id]["stage"] = 1
+																																																																																																																																						quest_updated.emit(quest_id, 1)
+																																																																																																																																						push_notification("Quest Started", quests[quest_id]["title"])
+																																																																																																																																						return true
+																																																																																																																																						
+																																																																																																																																						
+																																																																																																																																						func advance_quest(quest_id: String, new_stage: int) -> bool:
+																																																																																																																																							if not quests.has(quest_id):
+																																																																																																																																								return false
+																																																																																																																																								if quests[quest_id]["status"] != QuestStatus.ACTIVE:
+																																																																																																																																									return false
+																																																																																																																																									quests[quest_id]["stage"] = new_stage
+																																																																																																																																									quest_updated.emit(quest_id, new_stage)
+																																																																																																																																									return true
+																																																																																																																																									
+																																																																																																																																									
+																																																																																																																																									func complete_quest(quest_id: String) -> bool:
+																																																																																																																																										if not quests.has(quest_id):
+																																																																																																																																											return false
+																																																																																																																																											var q: Dictionary = quests[quest_id]
+																																																																																																																																											if q["status"] != QuestStatus.ACTIVE:
+																																																																																																																																												return false
+																																																																																																																																												q["status"] = QuestStatus.COMPLETED
+																																																																																																																																												completed_quests.append(quest_id)
+																																																																																																																																												grant_experience(int(q.get("xp_reward", 0)))
+																																																																																																																																												player_stats["gold"] = int(player_stats.get("gold", 0)) + int(q.get("gold_reward", 0))
+																																																																																																																																												quest_completed.emit(quest_id)
+																																																																																																																																												push_notification("Quest Completed", q["title"])
+																																																																																																																																												return true
+																																																																																																																																												
+																																																																																																																																												
+																																																																																																																																												func get_active_quests() -> Array[Dictionary]:
+																																																																																																																																													var result: Array[Dictionary] = []
+																																																																																																																																													for q_id in quests.keys():
+																																																																																																																																														if quests[q_id]["status"] == QuestStatus.ACTIVE:
+																																																																																																																																															var entry: Dictionary = quests[q_id].duplicate()
+																																																																																																																																															entry["id"] = q_id
+																																																																																																																																															result.append(entry)
+																																																																																																																																															return result
+																																																																																																																																															
+																																																																																																																																															
+																																																																																																																																															func push_dialogue(speaker: String, line: String) -> void:
+																																																																																																																																																dialogue_started.emit(speaker)
+																																																																																																																																																dialogue_history.append({
+																																																																																																																																																	"day": current_day,
+																																																																																																																																																	"time": get_formatted_time(),
+																																																																																																																																																	"speaker": speaker,
+																																																																																																																																																	"line": line
+																																																																																																																																																	})
+																																																																																																																																																	if dialogue_history.size() > 100:
+																																																																																																																																																		dialogue_history.pop_front()
+																																																																																																																																																		dialogue_ended.emit(speaker)
+																																																																																																																																																		
+																																																																																																																																																		
+																																																																																																																																																		func modify_reputation(faction: Faction, delta_value: int) -> int:
+																																																																																																																																																			var current_rep: int = int(faction_reputation.get(faction, 0))
+																																																																																																																																																			var updated_rep: int = clampi(current_rep + delta_value, -100, 100)
+																																																																																																																																																			faction_reputation[faction] = updated_rep
+																																																																																																																																																			return updated_rep
+																																																																																																																																																			
+																																																																																																																																																			
+																																																																																																																																																			func is_faction_hostile(faction: Faction) -> bool:
+																																																																																																																																																				return int(faction_reputation.get(faction, 0)) <= -25
+																																																																																																																																																				
+																																																																																																																																																				
+																																																																																																																																																				func is_faction_friendly(faction: Faction) -> bool:
+																																																																																																																																																					return int(faction_reputation.get(faction, 0)) >= 25
+																																																																																																																																																					
+																																																																																																																																																					
+																																																																																																																																																					func buffer_input(action_name: String, window_seconds: float = 0.2) -> void:
+																																																																																																																																																						input_buffer.append({
+																																																																																																																																																							"action": action_name,
+																																																																																																																																																							"expires_in": window_seconds
+																																																																																																																																																							})
+																																																																																																																																																							
+																																																																																																																																																							
+																																																																																																																																																							func consume_buffered_inpu
