@@ -656,4 +656,47 @@ ather": {
 																																																																					func calculate_attack_damage(base_damage: float, scaling_stat: String = "strength", can_crit: bool = true) -> Dictionary:
 																																																																						var stat_val: float = float(player_stats.get(scaling_stat, 10))
 																																																																						var scaled: float = base_damage + (stat_val * 1.15)
-																																																																						var var
+																																																																						var varance: float = _rng.randf_range(0.92, 1.08)
+																																																																						var total: float = scaled * variance
+																																																																						var is_crit: bool = false
+																																																																						
+																																																																						if can_crit and _rng.randf() < player_stats.get("crit_chance", 0.08):
+																																																																							is_crit = true
+																																																																							total *= player_stats.get("crit_multiplmount: int) -> void:
+																																																																								if amount <= 0 or player_stats.get("level", 1) >= MAX_LEVEL:
+																																																																									return
+																																																																									
+																																																																									var new_xp: int = int(player_stats.get("xp", 0)) + amount
+																																																																									player_stats["xp"] = new_xp
+																																																																									experience_gained.emit(amount, new_xp)
+																																																																									
+																																																																									while player_stats["xp"] >= player_stats["xp_to_next"] and player_stats["level"] < MAX_LEVEL:
+																																																																										player_stats["xp"] -= player_stats["xp_to_next"]
+																																																																										_perform_level_up()
+																																																																										
+																																																																										
+																																																																										func _perform_level_up() -> void:
+																																																																											var next_level: int = int(player_stats["level"]) + 1
+																																																																											player_stats["level"] = next_level
+																																																																											player_stats["xp_to_next"] = int(100.0 * pow(float(next_level), 1.35))
+																																																																											player_stats["max_health"] += 12.0
+																																																																											player_stats["health"] = player_stats["max_health"]
+																																																																											player_stats["max_stamina"] += 6.0
+																																																																											player_stats["stamina"] = player_stats["max_stamina"]
+																																																																											player_stats["max_mana"] += 5.0
+																																																																											player_stats["mana"] = player_stats["max_mana"]
+																																																																											player_stats["strength"] += 1
+																																																																											player_stats["vitality"] += 1
+																																																																											level_up.emit(next_level)
+																																																																											push_notification("Level Up", "Reached level %d!" % next_level)
+																																																																											
+																																																																											
+																																																																											func add_item(item_id: String, quantity: int = 1) -> bool:
+																																																																												if not item_database.has(item_id) or quantity <= 0:
+																																																																													return false
+																																																																													if not inventory.has(item_id) and inventory.size() >= MAX_INVENTORY_SLOTS:
+																																																																														push_notification("Inventory Full", "Cannot store more distinct items.")
+																																																																														return false
+																																																																														
+																																																																														var item_def: Dictionary = item_database[item_id]
+																																																																														var max_stack: int = i
