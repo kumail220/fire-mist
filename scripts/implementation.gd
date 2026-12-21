@@ -814,4 +814,50 @@ ather": {
 																																																																																																										if not recipe_database.has(recipe_id):
 																																																																																																											return false
 																																																																																																											var recipe: Dictionary = recipe_database[recipe_id]
-																																																																																																											var ingredients: Dictionary = recipe.get("ingredien
+																																																																																																											var ingredients: Dictionary = recipe.get("ingredients", {})
+																																																																																																											
+																																																																																																											for req_id in ingredients.keys():
+																																																																																																												if not has_item(req_id, int(ingredients[req_id])):
+																																																																																																													return false
+																																																																																																													
+																																																																																																													for req_id in ingredients.keys():
+																																																																																																														remove_item(req_id, int(ingredients[req_id]))
+																																																																																																														
+																																																																																																														var result_id: String = recipe.get("result", "")
+																																																																																																														var result_amt: int = int(recipe.get("amount", 1))
+																																																																																																														return add_item(result_id, result_amt)
+																																																																																																														
+																																																																																																														
+																																																																																																														func roll_loot_table(table_id: String) -> Array[Dictionary]:
+																																																																																																															var drops: Array[Dictionary] = []
+																																																																																																															if not loot_tables.has(table_id):
+																																																																																																																return drops
+																																																																																																																
+																																																																																																																var entries: Array = loot_tables[table_id]
+																																																																																																																for entry in entries:
+																																																																																																																	var chance: float = float(entry.get("chance", 0.0))
+																																																																																																																	if _rng.randf() <= chance:
+																																																																																																																		var min_qty: int = int(entry.get("min", 1))
+																																																																																																																		var max_qty: int = int(entry.get("max", 1))
+																																																																																																																		var qty: int = _rng.randi_range(min_qty, max_qty)
+																																																																																																																		drops.append({
+																																																																																																																			"item_id": entry.get("item_id", ""),
+																																																																																																																			"quantity": qty
+																																																																																																																			})
+																																																																																																																			return drops
+																																																																																																																			
+																																																																																																																			
+																																																																																																																			func apply_buff(buff_id: String, duration: float, stat_key: String, modifier: float) -> void:
+																																																																																																																				for buff in active_buffs:
+																																																																																																																					if buff.get("id", "") == buff_id:
+																																																																																																																						buff["remaining"] = maxf(float(buff["remaining"]), duration)
+																																																																																																																						return
+																																																																																																																						active_buffs.append({
+																																																																																																																							"id": buff_id,
+																																																																																																																							"remaining": duration,
+																																																																																																																							"stat": stat_key,
+																																																																																																																							"modifier": modifier
+																																																																																																																							})
+																																																																																																																							
+																																																																																																																							
+																																																																																																																							func apply_debuff(debuff_id: String, duration: float, e
