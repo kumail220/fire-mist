@@ -1027,4 +1027,65 @@ ather": {
 																																																																																																																																																																					return nearest_id
 																																																																																																																																																																					
 																																																																																																																																																																					
-																																																																																																																																																																					func set_audio_volume(channel: Au
+																																																																																																																																																																					func set_audio_volume(channel: AuChannel, value: float) -> void:
+																																																																																																																																																																						audio_volumes[channel] = clampf(value, 0.0, 1.0)
+																																																																																																																																																																						
+																																																																																																																																																																						
+																																																																																																																																																																						func get_audio_volume(channel: AudioChannel) -> float:
+																																																																																																																																																																							return float(audio_volumes.get(channel, 1.0))
+																																																																																																																																																																							
+																																																																																																																																																																							
+																																																																																																																																																																							func save_checkpoint(name: String, position: Vector3) -> void:
+																																																																																																																																																																								checkpoint_positions[name] = position
+																																																																																																																																																																								if not discovered_regions.has(name):
+																																																																																																																																																																									discovered_regions.append(name)
+																																																																																																																																																																									push_notification("Region Discovered", name)
+																																																																																																																																																																									
+																																																																																																																																																																									
+																																																																																																																																																																									func get_checkpoint(name: String) -> Vector3:
+																																																																																																																																																																										return checkpoint_positions.get(name, Vector3.ZERO)
+																																																																																																																																																																										
+																																																																																																																																																																										
+																																																																																																																																																																										func push_notification(title: String, message: String) -> void:
+																																																																																																																																																																											notification_queue.append({
+																																																																																																																																																																												"title": title,
+																																																																																																																																																																												"message": message,
+																																																																																																																																																																												"timestamp": get_formatted_time()
+																																																																																																																																																																												})
+																																																																																																																																																																												if notification_queue.size() > 20:
+																																																																																																																																																																													notification_queue.pop_front()
+																																																																																																																																																																													notification_pushed.emit(title, message)
+																																																																																																																																																																													
+																																																																																																																																																																													
+																																																																																																																																																																													func record_telemetry(event_name: String, payload: Dictionary = {}) -> void:
+																																																																																																																																																																														telemetry_events.append({
+																																																																																																																																																																															"frame": _frame_counter,
+																																																																																																																																																																															"event": event_name,
+																																																																																																																																																																															"payload": payload
+																																																																																																																																																																															})
+																																																																																																																																																																															if telemetry_events.size() > 200:
+																																																																																																																																																																																telemetry_events.pop_front()
+																																																																																																																																																																																
+																																																																																																																																																																																
+																																																																																																																																																																																func _update_autosave_timer(delta: float) -> void:
+																																																																																																																																																																																	_autosave_timer += delta
+																																																																																																																																																																																	if _autosave_timer >= AUTOSAVE_INTERVAL:
+																																																																																																																																																																																		_autosave_timer = 0.0
+																																																																																																																																																																																		save_game_data("autosave")
+																																																																																																																																																																																		
+																																																																																																																																																																																		
+																																																																																																																																																																																		func serialize_state() -> Dictionary:
+																																																																																																																																																																																			return {
+																																																																																																																																																																																				"version": 1,
+																																																																																																																																																																																				"day": current_day,
+																																																																																																																																																																																				"game_time_seconds": game_time_seconds,
+																																																																																																																																																																																				"weather": current_weather,
+																																																																																																																																																																																				"weather_intensity": weather_intensity,
+																																																																																																																																																																																				"player_stats": player_stats.duplicate(true),
+																																																																																																																																																																																				"inventory": inventory.duplicate(true),
+																																																																																																																																																																																				"equipment_slots": equipment_slots.duplicate(true),
+																																																																																																																																																																																				"learned_skills": learned_skills.duplicate(),
+																																																																																																																																																																																				"quests": quests.duplicate(true),
+																																																																																																																																																																																				"completed_quests": completed_quests.duplicate(),
+																																																																																																																																																																																				"faction_reputation": faction_reputation.duplicate(true),
+																																																																																																																																																																																				"discovered_regions": discovered_regions.dup
