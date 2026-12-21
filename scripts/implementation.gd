@@ -699,4 +699,119 @@ ather": {
 																																																																														return false
 																																																																														
 																																																																														var item_def: Dictionary = item_database[item_id]
-																																																																														var max_stack: int = i
+																																																																														var max_stack: int = i(item_def.get("max_stack", 99))
+																																																																														var current_qty: int = int(inventory.get(item_id, 0))
+																																																																														var updated_qty: int = mini(current_qty + quantity, max_stack)
+																																																																														
+																																																																														inventory[item_id] = updated_qty
+																																																																														recalculate_carry_weight()
+																																																																														inventory_updated.emit(item_id, updated_qty)
+																																																																														return true
+																																																																														
+																																																																														
+																																																																														func remove_item(item_id: String, quantity: int = 1) -> bool:
+																																																																															if not inventory.has(item_id) or quantity <= 0:
+																																																																																return false
+																																																																																var current_qty: int = int(inventory[item_id])
+																																																																																if current_qty < quantity:
+																																																																																	return false
+																																																																																	
+																																																																																	var remaining: int = current_qty - quantity
+																																																																																	if remaining <= 0:
+																																																																																		inventory.erase(item_id)
+																																																																																		remaining = 0
+																																																																																		else:
+																																																																																			inventory[item_id] = remaining
+																																																																																			
+																																																																																			recalculate_carry_weight()
+																																																																																			inventory_updated.emit(item_id, remaining)
+																																																																																			return true
+																																																																																			
+																																																																																			
+																																																																																			func has_item(item_id: String, quantity: int = 1) -> bool:
+																																																																																				return int(inventory.get(item_id, 0)) >= quantity
+																																																																																				
+																																																																																				
+																																																																																				func get_item_count(tem_id: String) -> int:
+																																																																																					return int(inventory.get(item_id, 0))
+																																																																																					
+																																																																																					
+																																																																																					func recalculate_carry_weight() -> float:
+																																																																																						var total_weight: float = 0.0
+																																																																																						for item_id in inventory.keys():
+																																																																																							if item_database.has(item_id):
+																																																																																								var w: float = float(item_database[item_id].get("weight", 0.0))
+																																																																																								total_weight += w * float(inventory[item_id])
+																																																																																								player_stats["carry_weight"] = snappedf(total_weight, 0.1)
+																																																																																								return player_stats["carry_weight"]
+																																																																																								
+																																																																																								
+																																																																																								func is_overencumbered() -> bool:
+																																																																																									return float(player_stats.get("carry_weight", 0.0)) > float(player_stats.get("max_carry_weight", 75.0))
+																																																																																									
+																																																																																									
+																																																																																									func use_consumable(item_id: String) -> bool:
+																																																																																										if not has_item(item_id, 1) or not item_database.has(item_id):
+																																																																																											return false
+																																																																																											var item_def: Dictionary = item_database[item_id]
+																																																																																											if item_def.get("type", "") != "consumable":
+																																																																																												return false
+																																																																																												
+																																																																																												if item_def.has("heal"):
+																																																																																													heal_player(float(item_def["heal"]))
+																																																																																													if item_def.has("stamina"):
+																																																																																														restore_stamina(float(item_def["stamina"]))
+																																																																																														
+																																																																																														remove_item(item_id, 1)
+																																																																																														return true
+																																																																																														
+																																																																																														
+																																																																																														func equ_item(item_id: String) -> bool:
+																																																																																															if not has_item(item_id, 1) or not item_database.has(item_id):
+																																																																																																return false
+																																																																																																var item_def: Dictionary = item_database[item_id]
+																																																																																																var slot: String = item_def.get("slot", "")
+																																																																																																if slot == "" or not equipment_slots.has(slot):
+																																																																																																	return false
+																																																																																																	
+																																																																																																	var previous_item: String = equipment_slots[slot]
+																																																																																																	if previous_item != "":
+																																																																																																		add_item(previous_item, 1)
+																																																																																																		
+																																																																																																		equipment_slots[slot] = item_id
+																																																																																																		remove_item(item_id, 1)
+																																																																																																		recalculate_equipment_bonuses()
+																																																																																																		return true
+																																																																																																		
+																																																																																																		
+																																																																																																		func unequip_slot(slot: String) -> bool:
+																																																																																																			if not equipment_slots.has(slot):
+																																																																																																				return false
+																																																																																																				var equipped_id: String = equipment_slots[slot]
+																																																																																																				if equipped_id == "":
+																																																																																																					return false
+																																																																																																					if add_item(equipped_id, 1):
+																																																																																																						equipment_slots[slot] = ""
+																																																																																																						recalculate_equipment_bonuses()
+																																																																																																						return true
+																																																																																																						return false
+																																																																																																						
+																																																																																																						
+																																																																																																						func recalculate_equipment_bonuses() -> void:
+																																																																																																							var armor_total: float = 5.0
+																																																																																																							var magic_resist_total: float = 2.0
+																																																																																																							for slot in equipment_slots.keys():
+																																																																																																								var item_id: String = equipment_slots[slot]
+																																																																																																								if item_id != "" and item_database.has(item_id):
+																																																																																																									var def: Dictionary = item_database[item_id]
+																																																																																																									armor_total += float(def.get("armor", 0.0))
+																																																																																																									magic_resist_total += float(def.get("magic_resist", 0.0))
+																																																																																																									player_stats["armor"] = armor_total
+																																																																																																									player_stats["magic_resist"] = magic_resist_total
+																																																																																																									
+																																																																																																									
+																																																																																																									func craft_recipe(recipe_id: String) -> bool:
+																																																																																																										if not recipe_database.has(recipe_id):
+																																																																																																											return false
+																																																																																																											var recipe: Dictionary = recipe_database[recipe_id]
+																																																																																																											var ingredients: Dictionary = recipe.get("ingredien
