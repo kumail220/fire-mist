@@ -981,4 +981,50 @@ ather": {
 																																																																																																																																																							})
 																																																																																																																																																							
 																																																																																																																																																							
-																																																																																																																																																							func consume_buffered_inpu
+																																																																																																																																																							func consume_buffered_input(action_name: String) -> bool:
+																																																																																																																																																								for i in range(input_buffer.size()):
+																																																																																																																																																									if input_buffer[i]["action"] == action_name:
+																																																																																																																																																										input_buffer.remove_at(i)
+																																																																																																																																																										return true
+																																																																																																																																																										return false
+																																																																																																																																																										
+																																																																																																																																																										
+																																																																																																																																																										func _update_input_buffer(delta: float) -> void:
+																																																																																																																																																											for i in range(input_buffer.size() - 1, -1, -1):
+																																																																																																																																																												input_buffer[i]["expires_in"] = float(input_buffer[i]["expires_in"]) - delta
+																																																																																																																																																												if float(input_buffer[i]["expires_in"]) <= 0.0:
+																																																																																																																																																													input_buffer.remove_at(i)
+																																																																																																																																																													
+																																																																																																																																																													
+																																																																																																																																																													func register_entity(entity_id: String, entity_type: String, position: Vector3, max_hp: float = 50.0) -> void:
+																																																																																																																																																														active_entities[entity_id] = {
+																																																																																																																																																															"type": entity_type,
+																																																																																																																																																															"position": position,
+																																																																																																																																																															"hp": max_hp,
+																																																																																																																																																															"max_hp": max_hp,
+																																																																																																																																																															"alive": true
+																																																																																																																																																															}
+																																																																																																																																																															entity_spawned.emit(entity_id, position)
+																																																																																																																																																															
+																																																																																																																																																															
+																																																																																																																																																															func unregister_entity(entity_id: String) -> void:
+																																																																																																																																																																if active_entities.has(entity_id):
+																																																																																																																																																																	active_entities.erase(entity_id)
+																																																																																																																																																																	entity_removed.emit(entity_id)
+																																																																																																																																																																	
+																																																																																																																																																																	
+																																																																																																																																																																	func find_nearest_entity(origin: Vector3, max_distance: float = 50.0) -> String:
+																																																																																																																																																																		var nearest_id: String = ""
+																																																																																																																																																																		var nearest_dist: float = max_distance
+																																																																																																																																																																		for entity_id in active_entities.keys():
+																																																																																																																																																																			var data: Dictionary = active_entities[entity_id]
+																																																																																																																																																																			if not data.get("alive", false):
+																																																																																																																																																																				continue
+																																																																																																																																																																				var dist: float = origin.distance_to(data["position"])
+																																																																																																																																																																				if dist < nearest_dist:
+																																																																																																																																																																					nearest_dist = dist
+																																																																																																																																																																					nearest_id = entity_id
+																																																																																																																																																																					return nearest_id
+																																																																																																																																																																					
+																																																																																																																																																																					
+																																																																																																																																																																					func set_audio_volume(channel: Au
