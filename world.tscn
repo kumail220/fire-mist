@@ -1,6 +1,146 @@
 [gd_scene format=3 uid="uid://c42kewev7ro7s"]
 
 [ext_resource type="Script" uid="uid://ceh6t06nnm2yt" path="res://scripts/game_manager.gd" id="1_gm"]
+[ext_resource type="PackedScene" uid="uid://b2boj21oaw04w" path="res://scenes/start_camp.tscn" id="2_camp"]
+[ext_resource type="PackedScene" uid="uid://djslh2vhfqhye" path="res://scenes/lake_dock.tscn" id="3_dock"]
+[ext_resource type="PackedScene" uid="uid://dmpt75se43edd" path="res://scenes/watchtower.tscn" id="4_tower"]
+[ext_resource type="PackedScene" path="res://scenes/ruin_temple.tscn" id="5_temple"]
+
+[sub_resource type="StandardMaterial3D" id="mat_bridge_wood"]
+albedo_color = Color(0.36, 0.23, 0.14, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="mat_path_stone"]
+albedo_color = Color(0.45, 0.46, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="mat_ridge_stair"]
+albedo_color = Color(0.24, 0.19, 0.23, 1)
+roughness = 0.88
 
 [node name="world" type="Node3D" unique_id=244582234]
 script = ExtResource("1_gm")
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=787878093]
+
+[node name="StartCamp" parent="Landmarks" unique_id=323997789 instance=ExtResource("2_camp")]
+transform = Transform3D(0.968912, 0, 0.247404, 0, 1, 0, -0.247404, 0, 0.968912, -2, 1.22, 16)
+
+[node name="LakeDock" parent="Landmarks" unique_id=615630583 instance=ExtResource("3_dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0.85, 0.5)
+
+[node name="Watchtower" parent="Landmarks" unique_id=593025196 instance=ExtResource("4_tower")]
+transform = Transform3D(0.939373, 0, -0.342898, 0, 1, 0, 0.342898, 0, 0.939373, 18, 3.62, 12)
+
+[node name="RuinTemple" parent="Landmarks" unique_id=1320586032 instance=ExtResource("5_temple")]
+transform = Transform3D(0.983844, 0, 0.17903, 0, 1, 0, -0.17903, 0, 0.983844, 8, 1.86, -20)
+
+[node name="Session1_PathsAndBridges" type="Node3D" parent="." unique_id=1692178475]
+
+[node name="MeadowBridge" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1181217587]
+transform = Transform3D(0.838444, -0.038742, -0.54361, 0, 0.99747, -0.071087, 0.544988, 0.059603, 0.836322, 3.25, 1.88, 6)
+use_collision = true
+size = Vector3(2.4, 0.28, 12.2)
+material = SubResource("mat_bridge_wood")
+
+[node name="HollowBridge" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1223684869]
+transform = Transform3D(-0.152057, 0, 0.988372, 0, 1, 0, -0.988372, 0, -0.152057, -23.5, 1.15, 35)
+use_collision = true
+size = Vector3(2.2, 0.26, 13.4)
+material = SubResource("mat_bridge_wood")
+
+[node name="MeadowPath_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1496007800]
+transform = Transform3D(0.98, 0, 0.199, 0, 1, 0, -0.199, 0, 0.98, 8, 2.86, 0)
+use_collision = true
+size = Vector3(2.4, 0.24, 2.6)
+material = SubResource("mat_path_stone")
+
+[node name="MeadowPath_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1473704293]
+transform = Transform3D(0.96, 0, -0.28, 0, 1, 0, 0.28, 0, 0.96, 12, 3.55, 2)
+use_collision = true
+size = Vector3(2.4, 0.24, 2.6)
+material = SubResource("mat_path_stone")
+
+[node name="MeadowPath_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=738070180]
+transform = Transform3D(0.92, 0, -0.39, 0, 1, 0, 0.39, 0, 0.92, 15, 3.72, 6)
+use_collision = true
+size = Vector3(2.4, 0.24, 2.6)
+material = SubResource("mat_path_stone")
+
+[node name="RuinsPath_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=675962566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.82, -18)
+use_collision = true
+size = Vector3(2.5, 0.25, 2.5)
+material = SubResource("mat_path_stone")
+
+[node name="RuinsPath_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1632491503]
+transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 4, 2.15, -24)
+use_collision = true
+size = Vector3(2.5, 0.25, 2.5)
+material = SubResource("mat_path_stone")
+
+[node name="RuinsPath_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=688041412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, -24)
+use_collision = true
+size = Vector3(2.5, 0.25, 2.5)
+material = SubResource("mat_path_stone")
+
+[node name="RuinsPath_4" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1594237432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.2, -24)
+use_collision = true
+size = Vector3(2.5, 0.25, 2.5)
+material = SubResource("mat_path_stone")
+
+[node name="RidgeStair_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=2104744547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3.88, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=981862345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.02, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1136808626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 4.46, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_4" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=834991766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 4.66, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_5" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=233402228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.86, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_6" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=2005592950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 5.38, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_7" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=72834345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 5.6, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_8" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1972264488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 6.1, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")
+
+[node name="RidgeStair_9" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=57057684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 6.32, 4)
+use_collision = true
+size = Vector3(2.2, 0.4, 3.2)
+material = SubResource("mat_ridge_stair")

@@ -20,9 +20,9 @@ class RadarMap extends Control:
 
 		if show_sparks:
 			for sp in sparks:
-				var area: Area3D = sp["area"]
-				if not is_instance_valid(area):
+				if not is_instance_valid(sp["area"]):
 					continue
+				var area: Area3D = sp["area"]
 				var pt := center + Vector2(area.position.x, area.position.z) * scale_f
 				draw_circle(pt, 2.2, Color(1.0, 0.84, 0.35, 0.9))
 
@@ -132,9 +132,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var t: float = Time.get_ticks_msec() * 0.003
 	for s in _sparks:
-		var area: Area3D = s["area"]
-		if not is_instance_valid(area):
+		if not is_instance_valid(s["area"]):
 			continue
+		var area: Area3D = s["area"]
 		var core: MeshInstance3D = s["core"]
 		core.rotate_y(2.1 * delta)
 		area.position.y = s["base_y"] + sin(t + s["phase"]) * 0.22
@@ -153,7 +153,7 @@ func _process(delta: float) -> void:
 
 	if not _is_paused:
 		_play_seconds += delta
-		var mins: int = int(_play_seconds) / 60
+		var mins: int = int(_play_seconds / 60.0)
 		var secs: int = int(_play_seconds) % 60
 		_timer_label.text = "Time: %02d:%02d" % [mins, secs]
 

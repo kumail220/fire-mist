@@ -28,7 +28,8 @@ func build_all(spark_callback: Callable, collected_ids: Array = []) -> Dictionar
 	_build_ember_formations()
 	_build_sky_platforms()
 	_build_lantern_posts()
-	_build_custom_scenes()
+	if get_parent().get_node_or_null("Landmarks") == null:
+		_build_custom_scenes()
 	_build_particles()
 	_spawn_sparks(spark_callback, collected_ids)
 	return {
@@ -176,10 +177,10 @@ func _build_instanced_grass() -> void:
 		var normal: Vector3 = GameData.get_surface_normal(wx, wz)
 		if normal.y < 0.85:
 			continue
-		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU))
+		var grass_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU))
 		var s: float = rng.randf_range(0.75, 1.45)
-		basis = basis.scaled(Vector3(s, s, s))
-		transforms.append(Transform3D(basis, Vector3(wx, y + 0.25 * s, wz)))
+		grass_basis = grass_basis.scaled(Vector3(s, s, s))
+		transforms.append(Transform3D(grass_basis, Vector3(wx, y + 0.25 * s, wz)))
 
 	mm.instance_count = transforms.size()
 	for idx in range(transforms.size()):

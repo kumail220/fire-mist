@@ -274,7 +274,7 @@ class MistWisp extends Node3D:
 	func _process(delta: float) -> void:
 		if _stun_timer > 0.0:
 			_stun_timer -= delta
-			visible = int(Time.get_ticks_msec() / 120) % 2 == 0
+			visible = int(Time.get_ticks_msec() / 120.0) % 2 == 0
 			if _stun_timer <= 0.0:
 				visible = true
 			return
