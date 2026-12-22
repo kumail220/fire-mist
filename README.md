@@ -1,3 +1,2 @@
-# fire-mist
-
-This is a readme file
+Fire and Mist - Shrine Game
+Made By K
