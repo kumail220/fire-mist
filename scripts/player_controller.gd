@@ -404,11 +404,13 @@ func _apply_mode_visuals() -> void:
 			lantern_light.omni_range = 13.5
 
 
+
 func _check_zone() -> void:
 	var z_id: String = GameData.get_zone_id(global_position)
 	if z_id != current_zone:
 		current_zone = z_id
 		zone_changed.emit(current_zone)
+
 
 
 func add_fuel(amount: float) -> void:
