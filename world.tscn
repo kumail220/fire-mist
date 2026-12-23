@@ -1,10 +1,56 @@
 [gd_scene format=3 uid="uid://c42kewev7ro7s"]
 
 [ext_resource type="Script" uid="uid://ceh6t06nnm2yt" path="res://scripts/game_manager.gd" id="1_gm"]
-[ext_resource type="PackedScene" uid="uid://b2boj21oaw04w" path="res://scenes/start_camp.tscn" id="2_camp"]
-[ext_resource type="PackedScene" uid="uid://djslh2vhfqhye" path="res://scenes/lake_dock.tscn" id="3_dock"]
-[ext_resource type="PackedScene" uid="uid://dmpt75se43edd" path="res://scenes/watchtower.tscn" id="4_tower"]
-[ext_resource type="PackedScene" path="res://scenes/ruin_temple.tscn" id="5_temple"]
+[ext_resource type="ArrayMesh" path="res://assets/valley_terrain.res" id="2_terrain_mesh"]
+[ext_resource type="Shape3D" path="res://assets/valley_terrain_col.res" id="3_terrain_col"]
+[ext_resource type="Shader" uid="uid://cviskgwio2cwn" path="res://shaders/mist_water.gdshader" id="4_water_shader"]
+[ext_resource type="PackedScene" uid="uid://b2boj21oaw04w" path="res://scenes/start_camp.tscn" id="5_camp"]
+[ext_resource type="PackedScene" uid="uid://djslh2vhfqhye" path="res://scenes/lake_dock.tscn" id="6_dock"]
+[ext_resource type="PackedScene" uid="uid://dmpt75se43edd" path="res://scenes/watchtower.tscn" id="7_tower"]
+[ext_resource type="PackedScene" path="res://scenes/ruin_temple.tscn" id="8_temple"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.11, 0.14, 0.3, 1)
+sky_horizon_color = Color(0.84, 0.44, 0.36, 1)
+ground_bottom_color = Color(0.1, 0.09, 0.16, 1)
+ground_horizon_color = Color(0.4, 0.26, 0.34, 1)
+
+[sub_resource type="Sky" id="sky_res"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env_res"]
+background_mode = 2
+sky = SubResource("sky_res")
+ambient_light_source = 3
+ambient_light_energy = 0.68
+tonemap_mode = 2
+ssao_enabled = true
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.85
+glow_bloom = 0.25
+fog_enabled = true
+fog_light_color = Color(0.47, 0.46, 0.59, 1)
+fog_density = 0.017
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.013
+volumetric_fog_albedo = Color(0.75, 0.68, 0.82, 1)
+
+[sub_resource type="PlaneMesh" id="lake_plane"]
+size = Vector2(160, 160)
+subdivide_width = 72
+subdivide_depth = 72
+
+[sub_resource type="ShaderMaterial" id="lake_mat"]
+render_priority = 0
+shader = ExtResource("4_water_shader")
+shader_parameter/shallow_color = Color(0.2, 0.62, 0.72, 0.8)
+shader_parameter/deep_color = Color(0.06, 0.16, 0.32, 0.94)
+shader_parameter/foam_color = Color(0.88, 0.95, 1, 0.92)
+shader_parameter/sky_reflect_color = Color(0.84, 0.56, 0.5, 1)
+shader_parameter/wave_speed = 0.9
+shader_parameter/wave_height = 0.09
+shader_parameter/caustic_scale = 2.1
 
 [sub_resource type="StandardMaterial3D" id="mat_bridge_wood"]
 albedo_color = Color(0.36, 0.23, 0.14, 1)
@@ -18,129 +64,436 @@ roughness = 0.92
 albedo_color = Color(0.24, 0.19, 0.23, 1)
 roughness = 0.88
 
+[sub_resource type="StandardMaterial3D" id="mat_crate_wood"]
+albedo_color = Color(0.44, 0.28, 0.16, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="mat_lantern_glow"]
+albedo_color = Color(1, 0.82, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.58, 0.2, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="StandardMaterial3D" id="mat_cliff_stone"]
+albedo_color = Color(0.32, 0.33, 0.39, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="mat_obsidian"]
+albedo_color = Color(0.18, 0.14, 0.19, 1)
+roughness = 0.78
+emission_enabled = true
+emission = Color(0.95, 0.36, 0.12, 1)
+emission_energy_multiplier = 0.42
+
+[sub_resource type="StandardMaterial3D" id="mat_crimson_wood"]
+albedo_color = Color(0.76, 0.18, 0.16, 1)
+roughness = 0.82
+
 [node name="world" type="Node3D" unique_id=244582234]
 script = ExtResource("1_gm")
 
-[node name="Landmarks" type="Node3D" parent="." unique_id=787878093]
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=494645172]
+transform = Transform3D(0.788011, -0.361975, 0.49792, 0, 0.809017, 0.587785, -0.615661, -0.463181, 0.637514, 0, 18, 0)
+light_color = Color(1, 0.8, 0.64, 1)
+light_energy = 1.25
+shadow_enabled = true
 
-[node name="StartCamp" parent="Landmarks" unique_id=323997789 instance=ExtResource("2_camp")]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=625063754]
+environment = SubResource("env_res")
+
+[node name="ValleyTerrain" type="MeshInstance3D" parent="." unique_id=1137841796]
+mesh = ExtResource("2_terrain_mesh")
+
+[node name="ValleyTerrainBody" type="StaticBody3D" parent="ValleyTerrain" unique_id=241332044]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ValleyTerrain/ValleyTerrainBody" unique_id=1381739598]
+shape = ExtResource("3_terrain_col")
+
+[node name="MistLake" type="MeshInstance3D" parent="." unique_id=1319565347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("lake_plane")
+surface_material_override/0 = SubResource("lake_mat")
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=926640866]
+
+[node name="StartCamp" parent="Landmarks" unique_id=1413168045 instance=ExtResource("5_camp")]
 transform = Transform3D(0.968912, 0, 0.247404, 0, 1, 0, -0.247404, 0, 0.968912, -2, 1.22, 16)
 
-[node name="LakeDock" parent="Landmarks" unique_id=615630583 instance=ExtResource("3_dock")]
+[node name="LakeDock" parent="Landmarks" unique_id=258168932 instance=ExtResource("6_dock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0.85, 0.5)
 
-[node name="Watchtower" parent="Landmarks" unique_id=593025196 instance=ExtResource("4_tower")]
+[node name="Watchtower" parent="Landmarks" unique_id=54578267 instance=ExtResource("7_tower")]
 transform = Transform3D(0.939373, 0, -0.342898, 0, 1, 0, 0.342898, 0, 0.939373, 18, 3.62, 12)
 
-[node name="RuinTemple" parent="Landmarks" unique_id=1320586032 instance=ExtResource("5_temple")]
+[node name="RuinTemple" parent="Landmarks" unique_id=229558617 instance=ExtResource("8_temple")]
 transform = Transform3D(0.983844, 0, 0.17903, 0, 1, 0, -0.17903, 0, 0.983844, 8, 1.86, -20)
 
-[node name="Session1_PathsAndBridges" type="Node3D" parent="." unique_id=1692178475]
+[node name="Session1_PathsAndBridges" type="Node3D" parent="." unique_id=1579218599]
 
-[node name="MeadowBridge" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1181217587]
+[node name="MeadowBridge" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=661793320]
 transform = Transform3D(0.838444, -0.038742, -0.54361, 0, 0.99747, -0.071087, 0.544988, 0.059603, 0.836322, 3.25, 1.88, 6)
 use_collision = true
 size = Vector3(2.4, 0.28, 12.2)
 material = SubResource("mat_bridge_wood")
 
-[node name="HollowBridge" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1223684869]
+[node name="HollowBridge" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=2143301451]
 transform = Transform3D(-0.152057, 0, 0.988372, 0, 1, 0, -0.988372, 0, -0.152057, -23.5, 1.15, 35)
 use_collision = true
 size = Vector3(2.2, 0.26, 13.4)
 material = SubResource("mat_bridge_wood")
 
-[node name="MeadowPath_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1496007800]
+[node name="MeadowPath_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=41424308]
 transform = Transform3D(0.98, 0, 0.199, 0, 1, 0, -0.199, 0, 0.98, 8, 2.86, 0)
 use_collision = true
 size = Vector3(2.4, 0.24, 2.6)
 material = SubResource("mat_path_stone")
 
-[node name="MeadowPath_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1473704293]
+[node name="MeadowPath_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=651107572]
 transform = Transform3D(0.96, 0, -0.28, 0, 1, 0, 0.28, 0, 0.96, 12, 3.55, 2)
 use_collision = true
 size = Vector3(2.4, 0.24, 2.6)
 material = SubResource("mat_path_stone")
 
-[node name="MeadowPath_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=738070180]
+[node name="MeadowPath_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1821980845]
 transform = Transform3D(0.92, 0, -0.39, 0, 1, 0, 0.39, 0, 0.92, 15, 3.72, 6)
 use_collision = true
 size = Vector3(2.4, 0.24, 2.6)
 material = SubResource("mat_path_stone")
 
-[node name="RuinsPath_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=675962566]
+[node name="RuinsPath_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1164535184]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.82, -18)
 use_collision = true
 size = Vector3(2.5, 0.25, 2.5)
 material = SubResource("mat_path_stone")
 
-[node name="RuinsPath_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1632491503]
+[node name="RuinsPath_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=56372095]
 transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 4, 2.15, -24)
 use_collision = true
 size = Vector3(2.5, 0.25, 2.5)
 material = SubResource("mat_path_stone")
 
-[node name="RuinsPath_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=688041412]
+[node name="RuinsPath_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1665204179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, -24)
 use_collision = true
 size = Vector3(2.5, 0.25, 2.5)
 material = SubResource("mat_path_stone")
 
-[node name="RuinsPath_4" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1594237432]
+[node name="RuinsPath_4" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1843534218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.2, -24)
 use_collision = true
 size = Vector3(2.5, 0.25, 2.5)
 material = SubResource("mat_path_stone")
 
-[node name="RidgeStair_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=2104744547]
+[node name="RidgeStair_1" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1844749083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3.88, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=981862345]
+[node name="RidgeStair_2" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1776884608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.02, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1136808626]
+[node name="RidgeStair_3" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=998341044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 4.46, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_4" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=834991766]
+[node name="RidgeStair_4" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1793433192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 4.66, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_5" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=233402228]
+[node name="RidgeStair_5" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=636320151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.86, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_6" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=2005592950]
+[node name="RidgeStair_6" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1439149761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 5.38, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_7" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=72834345]
+[node name="RidgeStair_7" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1655018622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 5.6, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_8" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1972264488]
+[node name="RidgeStair_8" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1810196806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 6.1, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
 
-[node name="RidgeStair_9" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=57057684]
+[node name="RidgeStair_9" type="CSGBox3D" parent="Session1_PathsAndBridges" unique_id=1945189715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 6.32, 4)
 use_collision = true
 size = Vector3(2.2, 0.4, 3.2)
 material = SubResource("mat_ridge_stair")
+
+[node name="Session2_CampAndDockProps" type="Node3D" parent="." unique_id=1028798129]
+
+[node name="CampFence_A" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1192733600]
+transform = Transform3D(0.92, 0, -0.39, 0, 1, 0, 0.39, 0, 0.92, 2.5, 2.25, 16.5)
+use_collision = true
+size = Vector3(0.22, 0.95, 4.2)
+material = SubResource("mat_bridge_wood")
+
+[node name="CampFence_B" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=770212077]
+transform = Transform3D(0.96, 0, 0.28, 0, 1, 0, -0.28, 0, 0.96, -1.5, 1.7, 20.5)
+use_collision = true
+size = Vector3(4.6, 0.95, 0.22)
+material = SubResource("mat_bridge_wood")
+
+[node name="CampCrate_1" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=2111652893]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, -5, 1.48, 17.5)
+use_collision = true
+size = Vector3(0.85, 0.85, 0.85)
+material = SubResource("mat_crate_wood")
+
+[node name="CampCrate_2" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1582924482]
+transform = Transform3D(0.88, 0, -0.47, 0, 1, 0, 0.47, 0, 0.88, -5.4, 1.42, 18.4)
+use_collision = true
+size = Vector3(0.75, 0.75, 0.75)
+material = SubResource("mat_crate_wood")
+
+[node name="CampCrate_Top" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1105592339]
+transform = Transform3D(0.82, 0, 0.57, 0, 1, 0, -0.57, 0, 0.82, -5.1, 2.2, 17.6)
+use_collision = true
+size = Vector3(0.6, 0.6, 0.6)
+material = SubResource("mat_crate_wood")
+
+[node name="CampRuinWall" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=2060471093]
+transform = Transform3D(0.85, 0, 0.53, 0, 1, 0, -0.53, 0, 0.85, -8, 1.85, 22)
+use_collision = true
+size = Vector3(3.8, 1.9, 0.7)
+material = SubResource("mat_path_stone")
+
+[node name="DockCrate_1" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=824011120]
+transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, -6.5, 1.68, -0.8)
+use_collision = true
+size = Vector3(0.72, 0.72, 0.72)
+material = SubResource("mat_crate_wood")
+
+[node name="DockCrate_2" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1005581271]
+transform = Transform3D(0.99, 0, -0.14, 0, 1, 0, 0.14, 0, 0.99, -7.2, 1.64, -1.2)
+use_collision = true
+size = Vector3(0.64, 0.64, 0.64)
+material = SubResource("mat_crate_wood")
+
+[node name="DockRail_North" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=355987000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 1.78, -0.7)
+use_collision = true
+size = Vector3(7.6, 0.18, 0.14)
+material = SubResource("mat_bridge_wood")
+
+[node name="DockRail_South" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1656793592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 1.78, 1.7)
+use_collision = true
+size = Vector3(7.6, 0.18, 0.14)
+material = SubResource("mat_bridge_wood")
+
+[node name="LanternPost_1" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1877797763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4.9, 2)
+use_collision = true
+size = Vector3(0.32, 2.5, 0.32)
+material = SubResource("mat_bridge_wood")
+
+[node name="LanternGlow_1" type="CSGBox3D" parent="Session2_CampAndDockProps/LanternPost_1" unique_id=868187781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+size = Vector3(0.44, 0.48, 0.44)
+material = SubResource("mat_lantern_glow")
+
+[node name="LanternLight_1" type="OmniLight3D" parent="Session2_CampAndDockProps/LanternPost_1" unique_id=1332483511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+light_color = Color(1, 0.65, 0.28, 1)
+light_energy = 1.65
+omni_range = 9.5
+
+[node name="LanternPost_2" type="CSGBox3D" parent="Session2_CampAndDockProps" unique_id=1182000215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 7.35, 6)
+use_collision = true
+size = Vector3(0.32, 2.5, 0.32)
+material = SubResource("mat_bridge_wood")
+
+[node name="LanternGlow_2" type="CSGBox3D" parent="Session2_CampAndDockProps/LanternPost_2" unique_id=421579043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+size = Vector3(0.44, 0.48, 0.44)
+material = SubResource("mat_lantern_glow")
+
+[node name="LanternLight_2" type="OmniLight3D" parent="Session2_CampAndDockProps/LanternPost_2" unique_id=2136838031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+light_color = Color(1, 0.65, 0.28, 1)
+light_energy = 1.65
+omni_range = 9.5
+
+[node name="Session3_CliffsArchesLookouts" type="Node3D" parent="." unique_id=218378201]
+
+[node name="WatchCliff_1" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=1372885681]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, 24, 5.2, 14)
+use_collision = true
+size = Vector3(4.2, 3.6, 3.8)
+material = SubResource("mat_cliff_stone")
+
+[node name="WatchCliff_2" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=1511862572]
+transform = Transform3D(0.88, 0, -0.47, 0, 1, 0, 0.47, 0, 0.88, 21, 4.1, 18)
+use_collision = true
+size = Vector3(3.4, 2.9, 3.2)
+material = SubResource("mat_cliff_stone")
+
+[node name="NorthCliff_1" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=920197816]
+transform = Transform3D(0.92, 0, 0.39, 0, 1, 0, -0.39, 0, 0.92, -10, 4.2, -34)
+use_collision = true
+size = Vector3(4.6, 3.8, 3.6)
+material = SubResource("mat_cliff_stone")
+
+[node name="NorthCliff_2" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=217194645]
+transform = Transform3D(0.96, 0, -0.28, 0, 1, 0, 0.28, 0, 0.96, 16, 2.6, -22)
+use_collision = true
+size = Vector3(3.6, 3.1, 3.4)
+material = SubResource("mat_cliff_stone")
+
+[node name="WatchLookout" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=1899481659]
+transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, 14, 3.65, 18)
+use_collision = true
+size = Vector3(4.8, 1.8, 4.4)
+material = SubResource("mat_bridge_wood")
+
+[node name="RuinsLookout" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=1974149645]
+transform = Transform3D(0.98, 0, 0.2, 0, 1, 0, -0.2, 0, 0.98, 12, 2.75, -16)
+use_collision = true
+size = Vector3(4.4, 1.6, 4)
+material = SubResource("mat_path_stone")
+
+[node name="RidgeOverlook" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=1642310273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 6.8, 4)
+use_collision = true
+size = Vector3(4.6, 1.2, 4.8)
+material = SubResource("mat_obsidian")
+
+[node name="RuinsArch_1" type="Node3D" parent="Session3_CliffsArchesLookouts" unique_id=316079546]
+transform = Transform3D(0.988771, 0, 0.149438, 0, 1, 0, -0.149438, 0, 0.988771, -4, 1.41, -24)
+
+[node name="PillarL" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_1" unique_id=1071978389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2, 0)
+use_collision = true
+size = Vector3(1.1, 4.4, 1.1)
+material = SubResource("mat_path_stone")
+
+[node name="PillarR" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_1" unique_id=1215662607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2, 0)
+use_collision = true
+size = Vector3(1.1, 4.4, 1.1)
+material = SubResource("mat_path_stone")
+
+[node name="Lintel" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_1" unique_id=1024300005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+use_collision = true
+size = Vector3(5.8, 1, 1.3)
+material = SubResource("mat_path_stone")
+
+[node name="RuinsArch_2" type="Node3D" parent="Session3_CliffsArchesLookouts" unique_id=1808198000]
+transform = Transform3D(0.939373, 0, -0.342898, 0, 1, 0, 0.342898, 0, 0.939373, 4, 2.67, -32)
+
+[node name="PillarL" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_2" unique_id=1218179453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2, 0)
+use_collision = true
+size = Vector3(1.1, 4.4, 1.1)
+material = SubResource("mat_path_stone")
+
+[node name="PillarR" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_2" unique_id=688407161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2, 0)
+use_collision = true
+size = Vector3(1.1, 4.4, 1.1)
+material = SubResource("mat_path_stone")
+
+[node name="Lintel" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_2" unique_id=1490555675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+use_collision = true
+size = Vector3(5.8, 1, 1.3)
+material = SubResource("mat_path_stone")
+
+[node name="RuinsArch_3" type="Node3D" parent="Session3_CliffsArchesLookouts" unique_id=1198590756]
+transform = Transform3D(0.825336, 0, 0.564642, 0, 1, 0, -0.564642, 0, 0.825336, 14, 1.75, -38)
+
+[node name="PillarL" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_3" unique_id=1514526538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 2, 0)
+use_collision = true
+size = Vector3(1.1, 4.4, 1.1)
+material = SubResource("mat_path_stone")
+
+[node name="PillarR" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_3" unique_id=1938591363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2, 0)
+use_collision = true
+size = Vector3(1.1, 4.4, 1.1)
+material = SubResource("mat_path_stone")
+
+[node name="Lintel" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/RuinsArch_3" unique_id=1957961698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+use_collision = true
+size = Vector3(5.8, 1, 1.3)
+material = SubResource("mat_path_stone")
+
+[node name="Torii_Ridge" type="Node3D" parent="Session3_CliffsArchesLookouts" unique_id=2002105261]
+transform = Transform3D(0.020795, 0, 0.999784, 0, 1, 0, -0.999784, 0, 0.020795, 21, 3.91, 2)
+
+[node name="PostL" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/Torii_Ridge" unique_id=576359803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 2.2, 0)
+use_collision = true
+size = Vector3(0.45, 4.6, 0.45)
+material = SubResource("mat_crimson_wood")
+
+[node name="PostR" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/Torii_Ridge" unique_id=398122085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.2, 0)
+use_collision = true
+size = Vector3(0.45, 4.6, 0.45)
+material = SubResource("mat_crimson_wood")
+
+[node name="TopBeam" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/Torii_Ridge" unique_id=1145845985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+use_collision = true
+size = Vector3(5.2, 0.45, 0.6)
+material = SubResource("mat_crimson_wood")
+
+[node name="MidBeam" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/Torii_Ridge" unique_id=1816286106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
+use_collision = true
+size = Vector3(4.3, 0.28, 0.36)
+material = SubResource("mat_crimson_wood")
+
+[node name="Cap" type="CSGBox3D" parent="Session3_CliffsArchesLookouts/Torii_Ridge" unique_id=2058065194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.82, 0)
+use_collision = true
+size = Vector3(5.6, 0.22, 0.72)
+material = SubResource("mat_obsidian")
+
+[node name="SkyPlatform_1" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=717270744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 6.2, -14)
+use_collision = true
+size = Vector3(3.6, 0.7, 3.6)
+material = SubResource("mat_obsidian")
+
+[node name="SkyPlatform_2" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=2084867236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 7.6, -18)
+use_collision = true
+size = Vector3(3.6, 0.7, 3.6)
+material = SubResource("mat_obsidian")
+
+[node name="SkyPlatform_3" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=290835488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 9, -22)
+use_collision = true
+size = Vector3(4.2, 0.8, 4.2)
+material = SubResource("mat_obsidian")
+
+[node name="SkyPlatform_4" type="CSGBox3D" parent="Session3_CliffsArchesLookouts" unique_id=1084714347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 10.5, -32)
+use_collision = true
+size = Vector3(4.5, 0.8, 4.5)
+material = SubResource("mat_obsidian")

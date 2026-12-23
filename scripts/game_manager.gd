@@ -177,23 +177,37 @@ func _process(delta: float) -> void:
 
 
 func _setup_atmosphere() -> void:
-	_sun = DirectionalLight3D.new()
-	_sun.rotation_degrees = Vector3(-36.0, 38.0, 0.0)
-	_sun.light_color = Color(1.0, 0.80, 0.64)
-	_sun.light_energy = 1.25
-	_sun.shadow_enabled = true
-	add_child(_sun)
+	_sun = get_node_or_null("SunLight")
+	if _sun == null:
+		_sun = DirectionalLight3D.new()
+		_sun.rotation_degrees = Vector3(-36.0, 38.0, 0.0)
+		_sun.light_color = Color(1.0, 0.80, 0.64)
+		_sun.light_energy = 1.25
+		_sun.shadow_enabled = true
+		add_child(_sun)
 
-	_env = Environment.new()
-	_env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	_sky_mat = ProceduralSkyMaterial.new()
+	var world_env: WorldEnvironment = get_node_or_null("WorldEnvironment")
+	if world_env != null and world_env.environment != null:
+		_env = world_env.environment
+		if _env.sky != null and _env.sky.sky_material is ProceduralSkyMaterial:
+			_sky_mat = _env.sky.sky_material
+	else:
+		_env = Environment.new()
+		_env.background_mode = Environment.BG_SKY
+		world_env = WorldEnvironment.new()
+		world_env.environment = _env
+		add_child(world_env)
+
+	if _sky_mat == null:
+		var sky := Sky.new()
+		_sky_mat = ProceduralSkyMaterial.new()
+		sky.sky_material = _sky_mat
+		_env.sky = sky
+
 	_sky_mat.sky_top_color = Color(0.11, 0.14, 0.30)
 	_sky_mat.sky_horizon_color = Color(0.84, 0.44, 0.36)
 	_sky_mat.ground_horizon_color = Color(0.40, 0.26, 0.34)
 	_sky_mat.ground_bottom_color = Color(0.10, 0.09, 0.16)
-	sky.sky_material = _sky_mat
-	_env.sky = sky
 
 	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -206,10 +220,6 @@ func _setup_atmosphere() -> void:
 	_env.fog_density = GameData.BASE_FOG_DENSITY
 
 	_apply_graphics_quality()
-
-	var world_env := WorldEnvironment.new()
-	world_env.environment = _env
-	add_child(world_env)
 
 
 func _apply_graphics_quality() -> void:
