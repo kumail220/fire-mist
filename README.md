@@ -1,135 +1,110 @@
 # Fire & Mist
 
-Fire & Mist is a 3D anime-style exploration game set in a valley covered in endless twilight. You play as a young Lantern Bearer who wakes up in the Whispering Meadow with an ember charm, a Wind Glider and a small spirit flame.
+Fire & Mist is a 3D exploration game built in Godot 4.8 (Forward+). You play as a Lantern Bearer waking up in a mist-covered valley with an ember charm, a Wind Glider, and a small spirit flame.
 
-The main goal of the game is to explore the valley, find the ancient Ember Shrines and bring daylight back to the world. As you light more shrines, the mist slowly starts to disappear and the sky changes from violet twilight to a golden dawn.
+The goal is to explore the five regions of the valley, track down Fire Sparks and Memory Tablets, and light all six Ember Shrines. Every shrine you ignite pushes back the fog, brightens the world, and shifts the sky from twilight toward morning.
 
-**Engine:** Godot 4.8 (Forward+)  
-**Platform:** Windows PC  
-**Genre:** 3D Exploration / Adventure  
-**Made by:** K
+- **Engine:** Godot 4.8 (Forward+ / Jolt Physics)
+- **Platform:** Windows PC
+- **Genre:** 3D Exploration / Adventure
+- **Made by:** K
 
-## What you can do in the game
+## Features
 
-- Explore 5 different biomes with handcrafted landmarks.
-- Find and ignite all 6 Ember Shrines.
-- Collect 24 Fire Sparks and discover 8 Memory Tablets.
-- Switch between 3 different lantern modes.
-- Swim, sprint, double jump, dash and glide across the valley.
-- Discover the lore of the valley as you explore.
-- Avoid or stun the Mist Wisps that wander around the ruins and ridges.
-- Save your progress and continue your journey later.
+- Five distinct biomes with procedural terrain, swaying trees, animated water, stone ruins, and floating sky platforms.
+- Six Ember Shrines to find and ignite, changing the valley lighting and fog in real time.
+- 24 Fire Sparks and 8 readable Memory Tablets stored in an in-game Lore Journal.
+- Three switchable lantern modes with different traversal and combat perks.
+- Full movement kit: swimming, sprinting, double-jumping, flame dashing, and gliding.
+- Patrolling Mist Wisps that chase you if you get too close unless countered.
+- JSON save/load system so you can continue a run later.
+
+## Running the Game
+
+1. Open **Godot 4.8**.
+2. Click **Import** in the Project Manager and select `project.godot` in this folder.
+3. Open `world.tscn` and press `F5` (or hit Play).
 
 ## Controls
 
-### Movement and camera
+### Movement & Camera
+| Key                    | Action                                        |
+| ---------------------- | --------------------------------------------- |
+| `W A S D` / Arrow keys | Move / Swim                                   |
+| `Shift`                | Sprint                                        |
+| `Space`                | Jump / Double jump                            |
+| Hold `Space` (in air)  | Open Wind Glider                              |
+| `F`                    | Flame Dash forward                            |
+| `Mouse`                | Look around                                   |
+| `Scroll Wheel`         | Zoom in / out (3rd-person)                    |
+| `V`                    | Switch between 3rd-person and 1st-person view |
+| `Esc`                  | Lock / unlock mouse cursor                    |
 
-| Key | Action |
-|---|---|
-| W A S D / Arrow keys | Move / Swim |
-| Shift | Sprint |
-| Space | Jump / Double jump |
-| Hold Space in the air | Deploy Wind Glider |
-| F | Flame Dash (25 Stamina) |
-| Mouse | Look around |
-| Mouse Scroll | Zoom in / out |
-| V | Switch between first-person and third-person |
-| Esc | Lock / unlock mouse cursor |
+### Lantern & Menus
 
-### Lantern and interaction
-
-| Key | Action |
-|---|---|
-| Q | Cycle through lantern modes |
-| 1 / 2 / 3 | Select lantern mode |
-| E | Ignite a shrine / Read a Memory Tablet |
-| R | Lantern Pulse (14 Lantern Fuel) |
-| Tab / P | Pause game / Open Valley Lore Journal |
-
-Entering deep water automatically makes you float. You can also use the Wind Glider by holding Space after jumping off a cliff, tower or platform.
+| Key             | Action                                  |
+| --------------- | --------------------------------------- |
+| `Q`             | Cycle lantern modes                     |
+| `1` / `2` / `3` | Pick a specific lantern mode            |
+| `E`             | Ignite shrine / Read Memory Tablet      |
+| `R`             | Lantern Pulse (stuns nearby Mist Wisps) |
+| `Tab` / `P`     | Pause menu / Valley Lore Journal        |
 
 ## Lantern Modes
 
-There are 3 lantern modes in the game, and each one is useful in different situations.
-
-### 1. Wander Mode
-
-This is the best mode for travelling around the valley. The lantern glows blue, you get a 12% sprint speed boost and your stamina regenerates faster. Your lantern fuel also slowly recovers while you're in this mode.
-
-### 2. Fire Lantern Mode
-
-The lantern switches to a bright amber flame that helps you see through the mist, restores warmth and slows down nearby Mist Wisps. You need to be in this mode to ignite shrines and use Lantern Pulse.
-
-### 3. Spirit Sense Mode
-
-The lantern turns violet and gives you a small jump boost. It also reveals Fire Sparks on your radar and points your compass towards the nearest unlit shrine. This mode is especially useful when you don't know where to go next.
-
-## The World
-
-The valley is divided into 5 main biomes.
-
-| Biome | Description |
-|---|---|
-| Misty Meadow | The starting area with Mist Lake, stone stepping paths, the Lantern Bearer's Camp and Mist Lake Pier. |
-| Whispering Sakura Grove | A peaceful grove with crimson Torii gates, cherry blossom trees, drifting petals and the Sakura Spirit Altar. |
-| Sunken Stone Ruins | Ancient arches, flooded paths and a sanctuary with a glowing cyan rune altar. |
-| Ember Ridge & Skybridges | A mountainous area with obsidian spires, rising embers, floating platforms and a climbable watchtower overlooking Cinder Peak. |
-| Moonlit Mist Hollow | A quiet area with reflective pools, misty shores and the Moonlit Basin Hearth. |
-
-## The Six Ember Shrines
-
-| Shrine | Location |
-|---|---|
-| Shrine of First Light | Misty Meadow |
-| Sakura Spirit Altar | Whispering Sakura Grove |
-| Sunken Watchtower Shrine | Sunken Stone Ruins |
-| Moonlit Basin Hearth | Moonlit Mist Hollow |
-| Skybridge Beacon | Floating Platforms |
-| Cinder Peak Crown | Ember Ridge Summit |
-
-Every time you ignite a shrine, the fog gets lighter and the world slowly becomes brighter. Once all six shrines are lit, the valley's endless twilight gives way to dawn.
-
-## Survival and Mist Wisps
-
-There are three main resources you need to keep track of:
-
-- **Warmth:** Decreases when Mist Wisps hit you. If it runs out, you respawn safely at the meadow.
-- **Lantern Fuel:** Used by Fire Lantern Mode and Lantern Pulse. Fire Sparks restore 22 fuel and shrines restore 50.
-- **Stamina:** Used for sprinting, dashing and gliding. It regenerates automatically.
-
-There are 7 Mist Wisp patrols around the valley. These are violet spirit orbs that start chasing you when you get within 11.5 metres of them.
-
-If you're being chased, switch to Fire Lantern Mode by pressing 2 to slow them down. You can also press R to stun nearby Wisps for 6.5 seconds.
-
-You can recover warmth and lantern fuel by standing near a lit shrine or the campfire at the starting camp.
-
-## HUD and Radar
-
-The top-left corner shows your warmth, lantern fuel and stamina bars. You also have a compass at the top of the screen and a radar in the top-right corner.
-
-Here's what the different radar markers mean:
-
-- White arrow - Your position
-- Blue - Unlit shrine
-- Orange - Lit shrine
-- Purple - Mist Wisp
-- Gold - Fire Spark (only visible in Spirit Sense Mode)
-
-While using Spirit Sense Mode, the compass also shows the direction and distance to the closest unlit shrine.
-
-## Saving and Graphics
-
-You can start a New Journey or continue your previous journey from the main menu.
-
-Press Tab or P to open the pause menu, where you can:
-
-- Read the Memory Tablets you've discovered in the Valley Lore Journal.
-- Manually save the game.
-- Start a new journey and reset your progress.
-- Switch between High and Performance graphics settings.
-
-The graphics toggle is also available in the intro menu. High graphics uses effects such as volumetric fog, SSAO and SSIL.
-
----
-
-Made by K using Godot.
+Each lantern mode trades off speed, visibility, and fuel:
+	
+	### 1. Wander Mode (`1`)
+	
+	Best for general travel. Your lantern drops to a calm blue glow, sprint speed and stamina recovery go up, and your lantern fuel slowly recharges over time.
+	
+	### 2. Fire Lantern Mode (`2`)
+	
+	Switches to a bright amber flame that cuts through heavy fog, warms you up, and slows down chasing Mist Wisps. You need Fire Lantern active to ignite shrines (`E`) and fire a Lantern Pulse (`R`), though it drains fuel while on.
+	
+	### 3. Spirit Sense Mode (`3`)
+	
+	Turns your flame violet and gives a slight jump boost. It also reveals uncollected Fire Sparks on your radar and shows the distance and compass direction to the nearest unlit shrine.
+	
+	## Biomes of the Valley
+	
+	| Biome                    | What's There                                                                                                             |
+	| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+	| Misty Meadow             | The central starting highland around Mist Lake, crossed by stone stepping paths and lantern posts.                       |
+	| Whispering Sakura Grove  | Northwest grove marked by crimson Torii gates, cherry blossom trees, and drifting petals around the Sakura Spirit Altar. |
+	| Sunken Stone Ruins       | Northern valley filled with weathered stone arches, pillars, and flooded causeways.                                      |
+	| Moonlit Mist Hollow      | Quiet southwest pools and misty shores leading to the Moonlit Basin Hearth.                                              |
+	| Ember Ridge & Skybridges | Steep eastern slopes with glowing obsidian spires, rising ash, and floating sky platforms leading to Cinder Peak.        |
+	
+	## Survival & Mist Wisps
+	
+	Keep an eye on three bars while exploring:
+		
+		- **Warmth:** Drops when Mist Wisps hit you. If it hits zero, you respawn back in the meadow.
+		- **Lantern Fuel:** Spent by Fire Lantern Mode and Lantern Pulse (`R`). Collecting Fire Sparks and lighting shrines tops your fuel back up.
+		- **Stamina:** Used for sprinting, Flame Dash (`F`), and keeping the Wind Glider open. Recovers automatically when you ease off.
+		
+		Seven Mist Wisps patrol the ruins, hollow, and eastern ridge. If you get too close, they lock on and chase you. Switching to Fire Lantern (`2`) slows them down, and pressing `R` fires a pulse that stuns nearby wisps for a few seconds. Standing near a lit shrine also refills Warmth and fuel.
+		
+		## HUD & Radar
+		
+		The top-left panel tracks your Warmth, Lantern Fuel, and Stamina bars alongside your current zone, Spark/Shrine/Tablet counts, and play timer. A compass sits at the top center, and a live radar sits in the top-right:
+			
+			- White arrow - Your position and facing direction
+			- Blue dot - Unlit shrine
+			- Orange dot - Lit shrine
+			- Purple dot - Mist Wisp
+			- Gold dot - Fire Spark (shown while using Spirit Sense)
+			
+			## Saving & Graphics Settings
+			
+			From the title screen you can start a **New Journey** or click **Continue Saved** to load your last run. Pressing `Tab` or `P` opens the pause menu, where you can:
+				
+				- Read unlocked Shrine and Memory Tablet entries in the **Valley Lore Journal**.
+				- Save your progress (`user://fire_mist_save.json`).
+				- Reset and start a fresh run.
+				- Switch between **High** graphics (Volumetric Fog, SSAO, SSIL, shadows) and **Performance** mode (also on the intro screen).
+				
+				---
+				
+				Made by K using Godot 4.8.
